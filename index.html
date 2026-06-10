@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<title>Firestop Advisor PWA V10.2.2</title>
+<title>Firestop Advisor PWA V10.3.8</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--blue:#2563eb;--red:#dc2626;--green:#16a34a;--amber:#f59e0b;--r:18px;--shadow:0 8px 24px rgba(15,23,42,.07)}
 *{box-sizing:border-box}
@@ -100,45 +100,12 @@ body.formMode .formFrameToolbar{
 }
 body.formMode .formFrame{
   height:100vh!important;
-  width:calc(100vw - 62px)!important;
-  margin-right:62px;
+  width:100vw!important;
+  margin-right:0;
 }
-.rightRail{
-  position:fixed;
-  right:0;
-  top:0;
-  bottom:0;
-  width:62px;
-  background:#111827;
-  z-index:80;
-  display:none;
-  flex-direction:column;
-  gap:8px;
-  padding:10px 6px;
-  box-shadow:-4px 0 16px rgba(0,0,0,.18);
-}
-body.formMode .rightRail{display:flex}
-.railBtn{
-  border:0;
-  border-radius:14px;
-  min-height:54px;
-  padding:6px 2px;
-  background:#374151;
-  color:#fff;
-  font-size:11px;
-  font-weight:950;
-  line-height:1.15;
-  writing-mode:horizontal-tb;
-}
-.railBtn.active{background:#2563eb}
-.railBtn.exit{background:#0f766e;margin-top:auto}
+.rightRail{display:none!important}
 body.formMode #formMenu{
   display:none!important;
-}
-@media(max-width:700px){
-  body.formMode .formFrame{width:calc(100vw - 54px)!important;margin-right:54px}
-  .rightRail{width:54px;padding:8px 5px}
-  .railBtn{font-size:10px;min-height:50px;border-radius:12px}
 }
 
 
@@ -156,6 +123,31 @@ body.formMode #formMenu{
 .orderEditActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 @media(max-width:700px){.orderSmallTools,.orderTools,.orderEditGrid,.orderEditActions{grid-template-columns:1fr}}
 
+
+/* V10.3 작업 메뉴 스크롤 통합 */
+.workSubGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.work-anchor{border:1px solid var(--line);border-radius:15px;background:#fff;padding:13px 6px;font-size:12px;font-weight:950;color:#111827}
+.work-anchor.active,.work-anchor:hover{background:#2563eb;color:#fff;border-color:#2563eb}
+.livePreview{border:2px solid #bfdbfe;background:#eff6ff;border-radius:16px;padding:12px;margin-top:12px}
+.livePreview h3{font-size:15px;margin:0 0 8px}
+.livePreview .previewGrid{display:grid;grid-template-columns:1fr;gap:10px}
+.livePreviewBlock{background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:10px;overflow:auto}
+.livePreviewTitle{font-size:13px;font-weight:950;color:#1d4ed8;margin-bottom:8px}
+.workScrollTitle{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+@media(max-width:700px){.workSubGrid{grid-template-columns:1fr 1fr}.livePreview{padding:10px}}
+
+/* V10.3.8 홈화면 추가 / PWA 설치 버튼 */
+.installBanner{position:sticky;top:0;z-index:80;background:#0f172a;color:#fff;border-bottom:1px solid rgba(255,255,255,.12);padding:10px 14px;box-shadow:0 8px 20px rgba(15,23,42,.18)}
+.installInner{max-width:580px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.installText{font-size:13px;font-weight:900;line-height:1.35}
+.installText span{display:block;font-size:11px;color:#cbd5e1;font-weight:700;margin-top:2px}
+.installBtns{display:flex;gap:7px;flex:0 0 auto}
+.installBtn{border:0;border-radius:12px;background:#22c55e;color:#052e16;padding:10px 12px;font-size:12px;font-weight:950}
+.installClose{border:0;border-radius:12px;background:#334155;color:#fff;padding:10px 10px;font-size:12px;font-weight:950}
+.installGuide{display:none;max-width:580px;margin:8px auto 0;background:#111827;color:#e5e7eb;border:1px solid #334155;border-radius:14px;padding:10px;font-size:12px;line-height:1.5}
+.installGuide.show{display:block}
+@media(max-width:700px){.installInner{align-items:flex-start}.installText{font-size:12px}.installBtns{flex-direction:column}.installBtn,.installClose{padding:9px 10px}}
+
 </style>
 
 <link rel="manifest" href="manifest.webmanifest">
@@ -168,6 +160,23 @@ body.formMode #formMenu{
 
 </head>
 <body>
+
+<div id="installBanner" class="installBanner">
+  <div class="installInner">
+    <div class="installText">현장 앱처럼 사용하기
+      <span>홈화면에 추가하면 주소창 없이 바로 열 수 있습니다.</span>
+    </div>
+    <div class="installBtns">
+      <button id="installAppBtn" class="installBtn" type="button">홈화면에 추가</button>
+      <button id="installCloseBtn" class="installClose" type="button">닫기</button>
+    </div>
+  </div>
+  <div id="installGuide" class="installGuide">
+    Android Chrome: 버튼을 누른 뒤 ‘설치’ 또는 ‘홈 화면에 추가’를 선택하세요.<br>
+    iPhone Safari: 공유 버튼 → ‘홈 화면에 추가’를 선택하세요.
+  </div>
+</div>
+
 <datalist id="commonSizes">
 <option value="20"><option value="25"><option value="30"><option value="40"><option value="50"><option value="60"><option value="65"><option value="80"><option value="100"><option value="115"><option value="120"><option value="125"><option value="135"><option value="150"><option value="165"><option value="200"><option value="225"><option value="250"><option value="280"><option value="300"><option value="350"><option value="400"><option value="500"><option value="600"><option value="700"><option value="800"><option value="850"><option value="900"><option value="1000"><option value="1100"><option value="1200"><option value="1500">
 </datalist>
@@ -175,19 +184,20 @@ body.formMode #formMenu{
 <div class="app">
 <div class="top">
   <div class="title">Firestop Advisor</div>
-  <div class="sub">작업 · 자재신청 · 시공양식 전체화면 통합 / 방화관통부 시공·발주 Advisor PWA V10.2.2<br>HINEX Construction · Samsung C&amp;T · P4 Ph4 Project · SUP<br>Kim Daehyun</div>
+  <div class="sub">작업 · 자재신청 · 마감물량입력 통합 / 방화관통부 시공·발주 Advisor PWA V10.3.8<br>HINEX Construction · Samsung C&amp;T · P4 Ph4 Project · SUP<br>Kim Daehyun</div>
 </div>
 
 <div class="major"><div class="majorGrid">
-  <button id="majorWork" class="majorBtn active" onclick="setMajor('work')">작업</button>
+  <button id="majorWork" class="majorBtn active" onclick="setMajor('work')">시공방법&amp;소요자재산출</button>
   <button id="majorOrder" class="majorBtn" onclick="setMajor('order')">자재신청</button>
-  <button id="majorForm" class="majorBtn" onclick="setMajor('form')">시공양식</button>
+  <button id="majorForm" class="majorBtn" onclick="setMajor('form')">마감물량입력</button>
 </div></div>
 
-<div id="workMenu" class="subMenu"><div class="subGrid">
-  <button id="tabWorkInput" class="subBtn active" onclick="tab('workInput')">입력</button>
-  <button id="tabWorkMethod" class="subBtn" onclick="tab('workMethod')">시공방법</button>
-  <button id="tabWorkMaterial" class="subBtn" onclick="tab('workMaterial')">소요자재</button>
+<div id="workMenu" class="subMenu"><div class="workSubGrid">
+  <button id="tabWorkInput" class="work-anchor active" onclick="scrollWorkSection('workInputTop')">입력</button>
+  <button class="work-anchor" onclick="scrollWorkSection('workListScroll')">작업리스트</button>
+  <button class="work-anchor" onclick="scrollWorkSection('workMethodScroll')">시공방법</button>
+  <button class="work-anchor" onclick="scrollWorkSection('workMaterialScroll')">소요자재</button>
 </div></div>
 
 <div id="orderMenu" class="subMenu hidden"><div class="subGrid two">
@@ -195,16 +205,17 @@ body.formMode #formMenu{
   <button id="tabOrderEtc" class="subBtn" onclick="tab('orderEtc')">기타신청</button>
 </div></div>
 <div id="formMenu" class="subMenu hidden"><div class="subGrid two">
-  <button id="tabFormSystem" class="subBtn active" onclick="tab('formSystem')">Step 입력 시스템</button>
-  <button class="subBtn" onclick="tab('formSystem')">현재화면</button>
+  <button id="tabFormSystem" class="subBtn active" onclick="tab('formSystem')">마감물량입력</button>
+  <button class="subBtn" onclick="tab('formSystem')">입력현황</button>
 </div></div>
 
 <div class="section">
   <div id="panel-workInput" class="panel active">
-    <div class="card">
-      <h3>작업 입력</h3>
-      <div class="small">배관·덕트 작업을 입력하면 시공방법과 소요자재가 자동 계산됩니다.</div>
+    <div class="card" id="workInputTop">
+      <h3>시공방식 & 자재소요량 산출 입력</h3>
+      <div class="small">배관·덕트 작업을 입력하면 아래에서 시공방법과 소요자재가 같은 화면에 실시간으로 표시됩니다.</div>
       <textarea id="rawCalc" placeholder="예)
+금속보온다발 150A 50A 40A
 금속 보온 단발 150A 2개
 비금속 자켓만 단발 280A 1EA
 다발 비금속 400A 자켓 2EA
@@ -215,6 +226,14 @@ body.formMode #formMenu{
         <button class="btn gray" onclick="rawCalc.value='';renderCalcAnalyze()">원문 지우기</button>
       </div>
       <div id="calcAnalyze" style="margin-top:10px"></div>
+      <div class="livePreview" id="liveWorkPreview">
+        <h3>저장 전 실시간 미리보기</h3>
+        <div class="small">위 원문에 적힌 내용만 임시 계산합니다. 아래 작업 리스트에는 ‘자동분석 추가’를 눌러야 저장됩니다.</div>
+        <div class="previewGrid" style="margin-top:10px">
+          <div class="livePreviewBlock"><div class="livePreviewTitle">시공방법 미리보기</div><div id="liveMethodPreview"><div class="small">입력 대기 중</div></div></div>
+          <div class="livePreviewBlock"><div class="livePreviewTitle">소요자재 미리보기</div><div id="liveMaterialPreview"><div class="small">입력 대기 중</div></div></div>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -308,17 +327,17 @@ body.formMode #formMenu{
       <button class="btn" style="margin-top:10px" onclick="addManual()">작업 리스트에 추가</button>
     </div>
 
-    <div class="card"><h3>현재 작업 리스트</h3><div id="listView"></div></div>
-  </div>
+    <div class="card" id="workListScroll"><div class="workScrollTitle"><h3>현재 작업 리스트</h3><span class="badge">추가 항목 개별관리</span></div><div class="small">추가된 항목은 기존처럼 체크·펼침·삭제로 따로 관리합니다.</div><div id="listView" style="margin-top:10px"></div></div>
 
-  <div id="panel-workMethod" class="panel">
-    <div class="card"><h3>시공방법</h3><div id="methodView"></div></div>
-  </div>
+    <div class="card" id="workMethodScroll"><div class="workScrollTitle"><h3>시공방법</h3><span class="badge green">작업리스트 기준</span></div><div id="methodView"></div></div>
 
-  <div id="panel-workMaterial" class="panel">
-    <div class="card"><h3>소요자재 계산표</h3><div id="calcTable"></div></div>
+    <div class="card" id="workMaterialScroll"><div class="workScrollTitle"><h3>소요자재 계산표</h3><span class="badge green">작업리스트 기준</span></div><div id="calcTable"></div></div>
     <div class="card"><h3>총수량 집계</h3><div class="warnbox">행거/전산은 사각덕트만, 세라크울/충진재는 다발배관과 덕트만 표시합니다.</div><div id="matTotal"></div></div>
   </div>
+
+  <div id="panel-workMethod" class="panel"></div>
+
+  <div id="panel-workMaterial" class="panel"></div>
 
   <div id="panel-orderCert" class="panel">
     <div class="card">
@@ -340,27 +359,6 @@ body.formMode #formMenu{
       </div>
       <div id="orderCertAnalyze" style="margin-top:10px"></div>
     </div>
-    <div class="card">
-      <h3>자재신청 직접 추가</h3>
-      <div class="small">인정서 자재를 직접 입력해서 출고문구에 추가합니다.</div>
-      <div class="grid2">
-        <input id="ordCert" placeholder="인정서번호 예: 0519-7">
-        <input id="ordSize" list="commonSizes" type="number" placeholder="사이즈 A">
-      </div>
-      <div class="grid2" style="margin-top:8px">
-        <input id="ordQty" type="number" placeholder="수량 EA">
-        <select id="ordJacket">
-          <option value="">발주구분 없음</option>
-          <option value="both">보드+자켓</option>
-          <option value="board">보드만</option>
-          <option value="jacket">자켓만</option>
-          <option value="none">보드/자켓 제외</option>
-        </select>
-      </div>
-      <button class="btn light" style="margin-top:8px" onclick="addOrderDirect()">인정서 신청 직접 추가</button>
-    </div>
-
-
     <div class="card">
       <h3>자재신청 배관/덕트 직접 추가</h3>
       <div class="small">작업 메뉴와 같은 방식으로 배관/덕트를 선택해서 인정서 신청 목록에 바로 추가합니다.</div>
@@ -492,8 +490,8 @@ body.formMode #formMenu{
     <div class="formFrameWrap">
       <div class="formFrameToolbar">
         <div>
-          <b>SUP 방화마감 Step 입력 시스템</b>
-          <div class="small">시공양식 진입 시 전체화면으로 전환됩니다. 오른쪽 세로 메뉴로 이동합니다.</div>
+          <b>SUP 마감물량입력</b>
+          <div class="small">마감물량입력 진입 시 전체화면으로 전환됩니다. 화면 상단 메뉴로 다른 기능을 이동할 수 있습니다.</div>
         </div>
         <button class="btn light" onclick="tab('formSystem')">현재화면 유지</button>
       </div>
@@ -507,8 +505,8 @@ body.formMode #formMenu{
 :root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#667085;--line:#d9e0ea;--blue:#2563eb;--green:#0f766e;--red:#dc2626;--amber:#f59e0b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,&quot;Noto Sans KR&quot;,sans-serif;color:var(--ink)}
-header{position:sticky;top:0;z-index:30;background:#101828;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-header h1{font-size:19px;margin:0} header p{margin:4px 0 0;color:#cbd5e1;font-size:13px}
+header{position:sticky;top:0;z-index:30;background:#101828;color:#fff;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.header-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.header-title{min-width:0}header h1{font-size:19px;margin:0} header p{margin:3px 0 0;color:#cbd5e1;font-size:12px}.header-menu{display:flex;gap:6px;flex:0 0 auto}.header-menu button{padding:9px 10px;border-radius:10px;background:#374151;color:#fff;font-size:12px}.header-menu button.active{background:#2563eb}
 main{max-width:1500px;margin:0 auto;padding:14px;display:grid;grid-template-columns:520px minmax(560px,1fr);gap:16px}
 @media(max-width:980px){main{display:block}.card{margin-bottom:14px}}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 22px rgba(16,24,40,.06);padding:16px}
@@ -520,29 +518,30 @@ button{border:0;border-radius:12px;padding:11px 14px;font-weight:900;cursor:poin
 .primary{background:var(--blue);color:#fff}.green{background:var(--green);color:#fff}.ghost{background:#eef2f7;color:#344054}.danger{background:#fee2e2;color:#b42318}.secondary{background:#eaf0ff;color:#1d4ed8}
 .smallbtn{padding:7px 9px;border-radius:9px;font-size:12px}.muted{color:var(--muted);font-size:12px}
 .badge{display:inline-block;padding:3px 7px;border-radius:999px;background:#e0f2fe;color:#075985;font-weight:900;font-size:12px;white-space:nowrap}.ok{background:#dcfce7;color:#166534}.warn{background:#fef3c7;color:#92400e}.bad{background:#fee2e2;color:#991b1b}
-.stepper{display:flex;gap:6px;margin-bottom:14px;overflow:auto;padding-bottom:4px}.step-pill{flex:1;min-width:80px;text-align:center;padding:9px 8px;border-radius:999px;background:#eef2f7;color:#667085;font-size:12px;font-weight:900;border:1px solid #e2e8f0}.step-pill.active{background:#2563eb;color:#fff}.step-pill.done{background:#dcfce7;color:#166534}
-.step-panel{display:none}.step-panel.active{display:block}.step-title{font-size:21px;font-weight:950;margin:6px 0 4px}.step-desc{font-size:13px;color:#667085;margin-bottom:14px}
+.stepper{position:sticky;top:68px;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:14px;padding:7px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 15px rgba(15,23,42,.08)}.step-pill{min-width:0;text-align:center;padding:10px 2px;border-radius:10px;background:#eef2f7;color:#475467;font-size:11px;font-weight:900;border:1px solid #e2e8f0;white-space:nowrap}.step-pill.active{background:#2563eb;color:#fff}.step-pill.done{background:#eef2f7;color:#475467}
+.step-panel{display:block!important;scroll-margin-top:135px;border-top:3px solid #e2e8f0;padding-top:18px;margin-top:22px}.step-panel[data-step=0]{border-top:0;padding-top:0;margin-top:0}.step-title{font-size:21px;font-weight:950;margin:6px 0 4px}.step-desc{font-size:13px;color:#667085;margin-bottom:14px}
 .floor-picker,.num-picker{display:flex;align-items:center;gap:10px}.floor-display,.num-display{flex:1;text-align:center;border:1px solid var(--line);border-radius:16px;background:#fff;padding:18px 10px;font-size:28px;font-weight:950}.floor-btn,.num-btn{width:58px;height:58px;border-radius:16px;font-size:24px;background:#eaf0ff;color:#1d4ed8}
 .user-setup{border:1px solid #c7d2fe;background:#eef2ff;border-radius:16px;padding:14px}.name-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 .quick-loc{border:1px solid #bae6fd;background:#f0f9ff;border-radius:16px;padding:12px;margin-top:10px}.gridpair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.axis-buttons{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}.axis-btn{background:#e0f2fe;color:#075985;border:1px solid #bae6fd;padding:12px 6px;border-radius:12px;font-size:18px}.axis-btn.active{background:#2563eb;color:#fff;border-color:#2563eb}
 .quick-result{font-size:13px;color:#075985;background:#e0f2fe;border-radius:12px;padding:8px;margin-top:10px}.manual-loc{margin-top:12px}
 .big-toggle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.big-toggle.three{grid-template-columns:1fr 1fr 1fr}.big-toggle button{min-height:56px;background:#eef2f7;color:#344054;border:1px solid #e2e8f0}.big-toggle button.active{background:#2563eb;color:#fff;border-color:#2563eb}.big-toggle button.greenActive.active{background:#0f766e}.big-toggle button.warnActive.active{background:#f59e0b;color:#111827}
-.box{border:1px solid var(--line);background:#f8fafc;border-radius:14px;padding:12px;margin-top:8px}.dsbox{border-color:#bbf7d0;background:#f0fdf4}.special{border-color:#fde68a;background:#fffbeb}.statusbox{border-color:#bfdbfe;background:#eff6ff}
+.box{border:1px solid var(--line);background:#f8fafc;border-radius:14px;padding:12px;margin-top:8px}.dsbox{border:3px solid #f59e0b;background:#fffbeb}.dsbox.ds-active{border-color:#dc2626;background:#fef2f2}.ds-check-label{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:950;color:#92400e;cursor:pointer}.ds-check-label input{width:28px;height:28px;accent-color:#dc2626;flex:0 0 auto}.ds-note{margin-top:7px;font-size:12px;font-weight:800;color:#92400e}.special{border-color:#fde68a;background:#fffbeb}.statusbox{border-color:#bfdbfe;background:#eff6ff}
 .size-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}.size-star{font-size:28px;font-weight:950;text-align:center;padding-bottom:10px;color:#475467}.size-pair input{text-align:center;font-size:18px;font-weight:900}
-.nav-area{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}.main-nav{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin-bottom:22px}.main-nav.single{grid-template-columns:1fr}.nav-btn{font-size:20px;padding:18px 12px;border-radius:18px;min-height:66px}.nav-btn.prev{background:#eef2f7;color:#344054}.nav-btn.next{background:#2563eb;color:#fff}.nav-btn.save{background:#0f766e;color:#fff}.sub-actions{margin-top:18px;padding-top:18px;border-top:1px dashed #cbd5e1;display:grid;grid-template-columns:1fr 1fr;gap:14px}.sub-actions button{min-height:54px}
+.nav-area{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}.main-nav{display:none}.nav-btn{font-size:20px;padding:18px 12px;border-radius:18px;min-height:66px}.sub-actions{margin-top:18px;padding-top:18px;border-top:1px dashed #cbd5e1;display:grid;grid-template-columns:1fr 1fr;gap:14px}.sub-actions button{min-height:54px}
 .copybox{background:#0b1220;color:#e5e7eb;border-radius:14px;padding:12px;min-height:320px;max-height:560px;overflow:auto}.copy-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.copy-tools button{min-height:48px}
 .day-section{border:1px solid #334155;border-radius:14px;margin:12px 0;background:#111827;overflow:hidden}.day-head{display:flex;justify-content:space-between;gap:10px;background:#1f2937;padding:12px;cursor:pointer}.day-title{font-weight:950;color:#fff}.day-body{padding:10px;display:none}.day-section.open .day-body{display:block}.send-item{border:1px solid #334155;border-radius:14px;margin:9px 0;padding:10px;background:#0f172a}.send-item-title{font-weight:900;color:#fff}.send-item-meta{font-size:12px;color:#cbd5e1;margin-top:3px}.send-preview{white-space:pre-wrap;background:#020617;color:#e5e7eb;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;line-height:1.48;display:none}.send-item.open .send-preview{display:block}.select-all-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.send-top{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:start}.send-check{width:28px;height:28px;margin:0;accent-color:#2563eb}.send-delete{padding:7px 9px;border-radius:9px;background:#7f1d1d;color:#fff;font-size:12px}.send-content{min-width:0}
 .summary{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px}.stat b{display:block;font-size:22px;margin-top:4px}.stat.warnBox{background:#fffbeb;border-color:#fde68a}.stat.dangerBox{background:#fef2f2;border-color:#fecaca}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff}.list-table{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}.list-table th,.list-table td{border-bottom:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}.list-table th{background:#f8fafc;position:sticky;top:0}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tab{background:#eef2f7;color:#344054;padding:8px 10px;border-radius:10px;font-size:12px}.tab.active{background:#2563eb;color:#fff}
-.review{display:grid;grid-template-columns:1fr 1fr;gap:8px}.review div{border:1px solid var(--line);border-radius:12px;padding:9px;background:#f8fafc}.review b{display:block;font-size:11px;color:#667085;margin-bottom:4px}
+.review-edit{min-height:390px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;background:#0b1220;color:#fff;border-color:#334155}.filter-bar{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:12px 0}.record-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.record-card{border:1px solid var(--line);border-radius:16px;background:#fff;padding:13px;min-width:0}.record-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.record-worker{font-weight:950;white-space:nowrap;word-break:keep-all}.record-position{font-size:16px;font-weight:950;line-height:1.35;margin-top:8px;word-break:keep-all}.record-meta{font-size:12px;color:#667085;line-height:1.55;margin-top:6px;word-break:keep-all}.record-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}.modal.open{display:flex}.modalbox{background:#fff;border-radius:16px;max-width:820px;width:100%;max-height:80vh;overflow:auto;padding:16px}.history-item{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fcfcfd}.diff{font-size:13px;background:#f8fafc;border-radius:10px;padding:8px;margin-top:6px}
-@media(max-width:700px){main{padding:10px}.grid,.gridpair,.name-row{grid-template-columns:1fr}.big-toggle,.big-toggle.three,.copy-tools,.sub-actions{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}.axis-buttons{grid-template-columns:repeat(5,1fr)}}
+@media(max-width:700px){main{padding:10px}.grid,.gridpair,.name-row{grid-template-columns:1fr}.big-toggle,.big-toggle.three,.copy-tools,.sub-actions{grid-template-columns:1fr}.summary{grid-template-columns:1fr 1fr}.axis-buttons{grid-template-columns:repeat(5,1fr)}.filter-bar,.record-grid{grid-template-columns:1fr}.step-pill{font-size:10px;padding:10px 1px}}
 
 .mode-banner{border-radius:14px;padding:12px;margin:0 0 14px;border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;font-weight:950}
 .mode-banner.edit{border-color:#fde68a;background:#fffbeb;color:#92400e}
 .mode-banner .sub{display:block;font-size:12px;font-weight:700;margin-top:3px;color:#667085}
-.final-save-area{margin-top:24px;padding:18px;border:2px solid #0f766e;border-radius:18px;background:#f0fdf4}
+.final-save-area{display:block!important;margin-top:24px;padding:18px;border:2px solid #0f766e;border-radius:18px;background:#f0fdf4;scroll-margin-top:135px}
 .final-save-btn{width:100%;min-height:78px;font-size:24px;border-radius:18px;background:#0f766e;color:white;box-shadow:0 8px 18px rgba(15,118,110,.20)}
 .next-area-label{font-size:12px;color:#667085;margin-bottom:8px;font-weight:800}
 .main-nav{margin-bottom:10px}
@@ -560,48 +559,83 @@ button{border:0;border-radius:12px;padding:11px 14px;font-weight:900;cursor:poin
 .quick-edit-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
 .quick-edit-actions button{min-height:52px}
 .edit-help{font-size:12px;color:#667085;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:10px;margin-bottom:10px}
+
+.quick-direct{border:2px solid #0f766e;background:#f0fdf4;border-radius:16px;padding:13px;margin:0 0 16px}
+.quick-direct textarea{min-height:285px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.55;background:#fff}
+.quick-direct-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.quick-direct .guide{font-size:12px;color:#166534;line-height:1.45;margin:5px 0 8px}
+@media(max-width:700px){.quick-direct-actions{grid-template-columns:1fr}}
+.note-import{border:2px solid #2563eb;background:#eff6ff;border-radius:16px;padding:13px;margin-bottom:16px}.note-import textarea{min-height:90px}.note-actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}.note-result{margin-top:8px;padding:9px;border-radius:10px;background:#fff;color:#1e3a8a;font-size:12px;line-height:1.5}.note-source{font-size:11px;color:#667085;margin-top:5px;white-space:pre-wrap}
 @media(max-width:700px){.quick-edit-actions{grid-template-columns:1fr}}
+@media(max-width:700px){.header-row{align-items:flex-start;flex-direction:column}.header-menu{width:100%}.header-menu button{flex:1;padding:9px 4px;font-size:11px}.note-actions{grid-template-columns:1fr}}
 
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
-&lt;header&gt;&lt;h1&gt;SUP 방화마감 Step 입력 시스템 v18&lt;/h1&gt;&lt;p&gt;업체 재정리 · 금속/비금속 추가 · 출력양식 정리 · 입력 자동이동 개선&lt;/p&gt;&lt;/header&gt;
+&lt;header&gt;&lt;div class=&quot;header-row&quot;&gt;&lt;div class=&quot;header-title&quot;&gt;&lt;h1&gt;SUP 마감물량입력&lt;/h1&gt;&lt;p&gt;작업자별 입력 · 날짜별 관리 · 카카오톡 양식 검토&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;header-menu&quot;&gt;&lt;button type=&quot;button&quot; onclick=&quot;parent.setMajor(&#x27;work&#x27;)&quot;&gt;시공방법&amp;amp;소요자재산출&lt;/button&gt;&lt;button type=&quot;button&quot; onclick=&quot;parent.setMajor(&#x27;order&#x27;)&quot;&gt;자재신청&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;active&quot;&gt;마감물량&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/header&gt;
 &lt;main&gt;
 &lt;section class=&quot;card&quot;&gt;
-&lt;h2&gt;① 단계별 작업 입력&lt;/h2&gt;
+&lt;h2&gt;① 마감물량 빠른 입력&lt;/h2&gt;
 &lt;div id=&quot;modeBanner&quot; class=&quot;mode-banner&quot;&gt;신규 입력 모드&lt;span class=&quot;sub&quot;&gt;새 작업 포인트를 작성 중입니다.&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;note-import&quot;&gt;&lt;b&gt;현장 주석 붙여넣기&lt;/b&gt;&lt;div class=&quot;muted&quot;&gt;사진에 적은 주석을 붙여넣으면 확실히 인식되는 값만 자동 입력합니다.&lt;/div&gt;&lt;textarea id=&quot;sourceNote&quot; placeholder=&quot;예: 5F K 3536 금속배관 250A 전사진&quot;&gt;&lt;/textarea&gt;&lt;div class=&quot;note-actions&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;primary&quot; onclick=&quot;applySourceNote()&quot;&gt;주석 자동입력&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;ghost&quot; onclick=&quot;clearSourceNote()&quot;&gt;지우기&lt;/button&gt;&lt;/div&gt;&lt;div id=&quot;sourceNoteResult&quot; class=&quot;note-result&quot;&gt;인식 대기 중&lt;/div&gt;&lt;/div&gt;
+
+&lt;div class=&quot;quick-direct&quot;&gt;
+  &lt;b&gt;카톡 양식 직접입력&lt;/b&gt;
+  &lt;div class=&quot;guide&quot;&gt;스텝 입력이 불편한 경우 아래 양식에 바로 작성해서 복사하거나, 단계별 입력폼에 반영할 수 있습니다.&lt;/div&gt;
+  &lt;textarea id=&quot;directKakaoText&quot;&gt;공구 : SUP
+층수 : 
+위치 : 
+종류 : 
+구분 : 
+보온여부 : 
+원사이즈 : 
+타공사이즈 : 
+마감사이즈 : 
+설비업체 : 
+품질인정서 적용 여부 : O
+사진촬영여부 : O
+사진 업로드 : 
+*특이사항 : 없음&lt;/textarea&gt;
+  &lt;div class=&quot;quick-direct-actions&quot;&gt;
+    &lt;button type=&quot;button&quot; class=&quot;green&quot; onclick=&quot;copyDirectKakaoForm()&quot;&gt;복사하기&lt;/button&gt;
+    &lt;button type=&quot;button&quot; class=&quot;secondary&quot; onclick=&quot;applyDirectKakaoToSteps()&quot;&gt;입력폼에 반영&lt;/button&gt;
+    &lt;button type=&quot;button&quot; class=&quot;ghost&quot; onclick=&quot;skipDirectKakaoForm()&quot;&gt;단계별 입력으로 넘어가기&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;muted&quot;&gt;이 기능을 안 쓰면 ‘단계별 입력으로 넘어가기’를 누르세요.&lt;/div&gt;
+&lt;/div&gt;
+
 &lt;div class=&quot;stepper&quot; id=&quot;stepper&quot;&gt;&lt;/div&gt;
 
 
-&lt;div class=&quot;step-panel active&quot; data-step=&quot;0&quot;&gt;
+&lt;div class=&quot;step-panel active&quot; data-step=&quot;0&quot; id=&quot;inputStep0&quot;&gt;
 &lt;div class=&quot;step-title&quot;&gt;1단계. 기본정보&lt;/div&gt;&lt;div class=&quot;step-desc&quot;&gt;작성자와 층수만 선택합니다. 공구는 SUP 고정입니다.&lt;/div&gt;
 &lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;full&quot;&gt;&lt;div class=&quot;user-setup&quot;&gt;&lt;b style=&quot;color:#1e3a8a&quot;&gt;작성자 이름 설정&lt;/b&gt;&lt;div class=&quot;muted&quot;&gt;처음 한 번 저장하면 자동 기억됩니다.&lt;/div&gt;&lt;div class=&quot;name-row&quot; style=&quot;margin-top:10px&quot;&gt;&lt;div&gt;&lt;label&gt;작성자&lt;/label&gt;&lt;input id=&quot;worker&quot; placeholder=&quot;예: 김대현&quot;/&gt;&lt;/div&gt;&lt;button class=&quot;primary&quot; type=&quot;button&quot; onclick=&quot;saveWorkerName()&quot;&gt;이름 저장&lt;/button&gt;&lt;/div&gt;&lt;div id=&quot;workerSavedView&quot; class=&quot;hidden&quot; style=&quot;margin-top:8px&quot;&gt;&lt;span class=&quot;badge ok&quot;&gt;저장된 작성자: &lt;span id=&quot;workerSavedName&quot;&gt;&lt;/span&gt;&lt;/span&gt;&lt;/div&gt;&lt;button type=&quot;button&quot; class=&quot;ghost smallbtn&quot; onclick=&quot;changeWorkerName()&quot; style=&quot;margin-top:10px&quot;&gt;작성자 이름 변경&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;full&quot;&gt;&lt;label&gt;층수&lt;/label&gt;&lt;div class=&quot;floor-picker&quot;&gt;&lt;button class=&quot;floor-btn&quot; type=&quot;button&quot; onclick=&quot;changeFloor(-1)&quot;&gt;－&lt;/button&gt;&lt;div class=&quot;floor-display&quot; id=&quot;floorDisplay&quot;&gt;4층&lt;/div&gt;&lt;button class=&quot;floor-btn&quot; type=&quot;button&quot; onclick=&quot;changeFloor(1)&quot;&gt;＋&lt;/button&gt;&lt;/div&gt;&lt;input type=&quot;hidden&quot; id=&quot;floor&quot; value=&quot;4층&quot;&gt;&lt;div class=&quot;muted&quot;&gt;기본값은 4층입니다.&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 
-&lt;div class=&quot;step-panel&quot; data-step=&quot;1&quot;&gt;
+&lt;div class=&quot;step-panel&quot; data-step=&quot;1&quot; id=&quot;inputStep1&quot;&gt;
 &lt;div class=&quot;step-title&quot;&gt;2단계. 위치정보&lt;/div&gt;&lt;div class=&quot;step-desc&quot;&gt;왼쪽 K만 누르면 단일열, 오른쪽 L을 누르면 자동으로 K-L 사이구간이 됩니다.&lt;/div&gt;
 &lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;full&quot;&gt;&lt;label&gt;위치 빠른입력&lt;/label&gt;&lt;div class=&quot;quick-loc&quot;&gt;
 &lt;div class=&quot;gridpair&quot;&gt;&lt;div&gt;&lt;label&gt;문자열 시작&lt;/label&gt;&lt;div class=&quot;axis-buttons&quot; id=&quot;axisStartBtns&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;label&gt;문자열 끝&lt;/label&gt;&lt;div class=&quot;axis-buttons&quot; id=&quot;axisEndBtns&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;gridpair&quot;&gt;&lt;div&gt;&lt;label style=&quot;margin-top:12px&quot;&gt;숫자열 시작&lt;/label&gt;&lt;div class=&quot;num-picker&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;num-btn&quot; onclick=&quot;changeNum(&#x27;start&#x27;,-1)&quot;&gt;－&lt;/button&gt;&lt;div class=&quot;num-display&quot; id=&quot;numStartDisplay&quot;&gt;32&lt;/div&gt;&lt;button type=&quot;button&quot; class=&quot;num-btn&quot; onclick=&quot;changeNum(&#x27;start&#x27;,1)&quot;&gt;＋&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;label style=&quot;margin-top:12px&quot;&gt;숫자열 끝&lt;/label&gt;&lt;div class=&quot;num-picker&quot;&gt;&lt;button type=&quot;button&quot; class=&quot;num-btn&quot; onclick=&quot;changeNum(&#x27;end&#x27;,-1)&quot;&gt;－&lt;/button&gt;&lt;div class=&quot;num-display&quot; id=&quot;numEndDisplay&quot;&gt;32&lt;/div&gt;&lt;button type=&quot;button&quot; class=&quot;num-btn&quot; onclick=&quot;changeNum(&#x27;end&#x27;,1)&quot;&gt;＋&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;quick-result&quot; id=&quot;quickLocResult&quot;&gt;빠른입력 결과: K32&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;manual-loc&quot;&gt;&lt;label&gt;위치 원문 직접입력&lt;/label&gt;&lt;input id=&quot;loc&quot; placeholder=&quot;예: LM32 / N32~33 / NO40&quot; value=&quot;K32&quot;&gt;&lt;div class=&quot;muted&quot;&gt;버튼 선택 시 자동 입력됩니다. 직접 수정해도 됩니다.&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;muted&quot; id=&quot;normView&quot;&gt;인식 결과: -&lt;/div&gt;&lt;/div&gt;
-&lt;div class=&quot;full box dsbox&quot;&gt;&lt;label&gt;DS 구간&lt;/label&gt;&lt;div class=&quot;big-toggle&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;dsOffBtn&quot; onclick=&quot;setDS(false)&quot;&gt;일반&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;dsOnBtn&quot; class=&quot;greenActive&quot; onclick=&quot;setDS(true)&quot;&gt;DS 구간&lt;/button&gt;&lt;/div&gt;&lt;input type=&quot;hidden&quot; id=&quot;isDS&quot; value=&quot;false&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;full box dsbox&quot; id=&quot;dsBox&quot;&gt;&lt;label class=&quot;ds-check-label&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;dsCheck&quot; onchange=&quot;setDS(this.checked)&quot;&gt;&lt;span&gt;DS 구간이면 반드시 체크&lt;/span&gt;&lt;/label&gt;&lt;div class=&quot;ds-note&quot; id=&quot;dsStateText&quot;&gt;현재: 일반 구간 (기본값)&lt;/div&gt;&lt;input type=&quot;hidden&quot; id=&quot;isDS&quot; value=&quot;false&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;full box special&quot;&gt;&lt;label&gt;모듈상부&lt;/label&gt;&lt;div class=&quot;big-toggle three&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;moduleNoneBtn&quot; onclick=&quot;setModule(&#x27;&#x27;)&quot;&gt;해당없음&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;module5000Btn&quot; class=&quot;warnActive&quot; onclick=&quot;setModule(&#x27;5000LV&#x27;)&quot;&gt;5000LV&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;module7000Btn&quot; class=&quot;warnActive&quot; onclick=&quot;setModule(&#x27;7000LV&#x27;)&quot;&gt;7000LV&lt;/button&gt;&lt;/div&gt;&lt;input type=&quot;hidden&quot; id=&quot;moduleTop&quot; value=&quot;false&quot;&gt;&lt;input type=&quot;hidden&quot; id=&quot;moduleLv&quot;&gt;&lt;input type=&quot;hidden&quot; id=&quot;moduleLvCustom&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 
-&lt;div class=&quot;step-panel&quot; data-step=&quot;2&quot;&gt;
+&lt;div class=&quot;step-panel&quot; data-step=&quot;2&quot; id=&quot;inputStep2&quot;&gt;
 &lt;div class=&quot;step-title&quot;&gt;3단계. 시공내용&lt;/div&gt;&lt;div class=&quot;step-desc&quot;&gt;드롭다운 대신 큰 선택 버튼으로 입력합니다. 원사이즈와 사이즈는 새 입력 시 공란입니다.&lt;/div&gt;
 &lt;div class=&quot;grid&quot;&gt;
 &lt;div class=&quot;full&quot;&gt;&lt;label&gt;종류&lt;/label&gt;&lt;div class=&quot;big-toggle&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;typePipeBtn&quot; onclick=&quot;setChoice(&#x27;type&#x27;,&#x27;배관&#x27;)&quot;&gt;배관&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;typeDuctBtn&quot; onclick=&quot;setChoice(&#x27;type&#x27;,&#x27;덕트&#x27;)&quot;&gt;덕트&lt;/button&gt;&lt;/div&gt;&lt;input type=&quot;hidden&quot; id=&quot;type&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;full&quot;&gt;&lt;label&gt;배관 재질 구분&lt;/label&gt;&lt;div class=&quot;big-toggle&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;matMetalBtn&quot; onclick=&quot;setChoice(&#x27;material&#x27;,&#x27;금속&#x27;)&quot;&gt;금속&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;matNonMetalBtn&quot; onclick=&quot;setChoice(&#x27;material&#x27;,&#x27;비금속&#x27;)&quot;&gt;비금속&lt;/button&gt;&lt;/div&gt;&lt;input type=&quot;hidden&quot; id=&quot;material&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;full&quot;&gt;&lt;label&gt;구분&lt;/label&gt;&lt;div class=&quot;big-toggle&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;sectionWallBtn&quot; onclick=&quot;setChoice(&#x27;section&#x27;,&#x27;벽체&#x27;)&quot;&gt;벽체&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;sectionRiseBtn&quot; onclick=&quot;setChoice(&#x27;section&#x27;,&#x27;입상&#x27;)&quot;&gt;입상&lt;/button&gt;&lt;/div&gt;&lt;input type=&quot;hidden&quot; id=&quot;section&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;full&quot;&gt;&lt;label&gt;구분&lt;/label&gt;&lt;div class=&quot;big-toggle&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;sectionWallBtn&quot; class=&quot;active&quot; onclick=&quot;setChoice(&#x27;section&#x27;,&#x27;벽체&#x27;)&quot;&gt;벽체&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;sectionRiseBtn&quot; onclick=&quot;setChoice(&#x27;section&#x27;,&#x27;입상&#x27;)&quot;&gt;입상&lt;/button&gt;&lt;/div&gt;&lt;input type=&quot;hidden&quot; id=&quot;section&quot; value=&quot;벽체&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;full&quot;&gt;&lt;label&gt;보온여부&lt;/label&gt;&lt;div class=&quot;big-toggle&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;insulYesBtn&quot; onclick=&quot;setChoice(&#x27;insulated&#x27;,&#x27;보온&#x27;)&quot;&gt;보온&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;insulNoBtn&quot; onclick=&quot;setChoice(&#x27;insulated&#x27;,&#x27;비보온&#x27;)&quot;&gt;비보온&lt;/button&gt;&lt;/div&gt;&lt;input type=&quot;hidden&quot; id=&quot;insulated&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;full&quot;&gt;&lt;label&gt;원사이즈&lt;/label&gt;&lt;input id=&quot;orig&quot; placeholder=&quot;예: 40A / 400A / 700*500&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;full&quot;&gt;&lt;label&gt;타공사이즈&lt;/label&gt;&lt;div class=&quot;size-pair&quot;&gt;&lt;div&gt;&lt;label&gt;가로&lt;/label&gt;&lt;input id=&quot;holeW&quot; inputmode=&quot;numeric&quot; placeholder=&quot;150&quot; oninput=&quot;sizeAutoNext(&#x27;holeW&#x27;,&#x27;holeH&#x27;)&quot;&gt;&lt;/div&gt;&lt;div class=&quot;size-star&quot;&gt;*&lt;/div&gt;&lt;div&gt;&lt;label&gt;세로&lt;/label&gt;&lt;input id=&quot;holeH&quot; inputmode=&quot;numeric&quot; placeholder=&quot;150&quot; oninput=&quot;sizeSecondInput(&#x27;holeH&#x27;,&#x27;finishW&#x27;)&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;input id=&quot;hole&quot; type=&quot;hidden&quot;&gt;&lt;/div&gt;
-&lt;div class=&quot;full&quot;&gt;&lt;label&gt;마감사이즈&lt;/label&gt;&lt;div class=&quot;size-pair&quot;&gt;&lt;div&gt;&lt;label&gt;가로&lt;/label&gt;&lt;input id=&quot;finishW&quot; inputmode=&quot;numeric&quot; placeholder=&quot;300&quot; oninput=&quot;sizeAutoNext(&#x27;finishW&#x27;,&#x27;finishH&#x27;)&quot;&gt;&lt;/div&gt;&lt;div class=&quot;size-star&quot;&gt;*&lt;/div&gt;&lt;div&gt;&lt;label&gt;세로&lt;/label&gt;&lt;input id=&quot;finishH&quot; inputmode=&quot;numeric&quot; placeholder=&quot;300&quot; oninput=&quot;syncSizeFields(false)&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;input id=&quot;finish&quot; type=&quot;hidden&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;full&quot;&gt;&lt;label&gt;타공사이즈&lt;/label&gt;&lt;input id=&quot;hole&quot; placeholder=&quot;예: 600*700 / 150A&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;full&quot;&gt;&lt;label&gt;마감사이즈&lt;/label&gt;&lt;input id=&quot;finish&quot; placeholder=&quot;예: 900*1200 / 300A&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;full&quot;&gt;&lt;label&gt;보드마감 추가사이즈&lt;/label&gt;&lt;textarea id=&quot;boardExtra&quot; placeholder=&quot;여러 개면 줄글로 작성. 예: 100*200 2개 / 150*300 1개&quot;&gt;&lt;/textarea&gt;&lt;/div&gt;
 &lt;/div&gt;&lt;/div&gt;
 
-&lt;div class=&quot;step-panel&quot; data-step=&quot;3&quot;&gt;
+&lt;div class=&quot;step-panel&quot; data-step=&quot;3&quot; id=&quot;inputStep3&quot;&gt;
 &lt;div class=&quot;step-title&quot;&gt;4단계. 업체/사진/상태&lt;/div&gt;&lt;div class=&quot;grid&quot;&gt;
 &lt;div class=&quot;full&quot;&gt;&lt;label&gt;설비업체&lt;/label&gt;
 &lt;div class=&quot;big-toggle three&quot;&gt;
@@ -624,18 +658,18 @@ button{border:0;border-radius:12px;padding:11px 14px;font-weight:900;cursor:poin
 &lt;div class=&quot;full box statusbox&quot;&gt;&lt;label&gt;시공상태 관리&lt;/label&gt;&lt;div class=&quot;big-toggle three&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;statusDoneBtn&quot; onclick=&quot;setStatus(&#x27;완료&#x27;)&quot;&gt;시공완료&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;statusPartialBtn&quot; onclick=&quot;setStatus(&#x27;중간완료&#x27;)&quot;&gt;중간완료&lt;/button&gt;&lt;button type=&quot;button&quot; id=&quot;statusContinueBtn&quot; onclick=&quot;setStatus(&#x27;이어서완료&#x27;)&quot;&gt;이어서 완료&lt;/button&gt;&lt;/div&gt;&lt;input type=&quot;hidden&quot; id=&quot;workStatus&quot;&gt;&lt;input type=&quot;hidden&quot; id=&quot;partialDone&quot; value=&quot;false&quot;&gt;&lt;input type=&quot;hidden&quot; id=&quot;continuedDone&quot; value=&quot;false&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;&lt;/div&gt;
 
-&lt;div class=&quot;step-panel&quot; data-step=&quot;4&quot;&gt;
-&lt;div class=&quot;step-title&quot;&gt;5단계. 특이사항/검토&lt;/div&gt;&lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;full&quot;&gt;&lt;label&gt;특이사항&lt;/label&gt;&lt;textarea id=&quot;memo&quot; placeholder=&quot;최대한 상세히 기록을 부탁드립니다.&quot;&gt;&lt;/textarea&gt;&lt;div class=&quot;muted&quot;&gt;비워두면 저장 시 특이사항은 “없음”으로 처리됩니다.&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;full&quot;&gt;&lt;label&gt;입력 검토&lt;/label&gt;&lt;div class=&quot;review&quot; id=&quot;reviewBox&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;step-panel&quot; data-step=&quot;4&quot; id=&quot;inputStep4&quot;&gt;
+&lt;div class=&quot;step-title&quot;&gt;5단계. 검토&lt;/div&gt;&lt;div class=&quot;grid&quot;&gt;&lt;div class=&quot;full&quot;&gt;&lt;label&gt;특이사항&lt;/label&gt;&lt;textarea id=&quot;memo&quot; placeholder=&quot;최대한 상세히 기록을 부탁드립니다.&quot;&gt;&lt;/textarea&gt;&lt;div class=&quot;muted&quot;&gt;비워두면 저장 시 특이사항은 “없음”으로 처리됩니다.&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;full&quot;&gt;&lt;label&gt;최종 복사 문구 검토 및 직접 수정&lt;/label&gt;&lt;div class=&quot;muted&quot; style=&quot;margin-bottom:8px&quot;&gt;아래 문구가 실제 복사·저장 결과입니다. 필요한 줄을 눌러 바로 수정할 수 있습니다.&lt;/div&gt;&lt;textarea class=&quot;review-edit&quot; id=&quot;reviewText&quot; oninput=&quot;editReviewText()&quot;&gt;&lt;/textarea&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 
 &lt;div class=&quot;nav-area&quot;&gt;
-  &lt;div id=&quot;nextNavArea&quot;&gt;
+  &lt;div id=&quot;nextNavArea&quot; style=&quot;display:none&quot;&gt;
     &lt;div class=&quot;next-area-label&quot;&gt;단계 이동&lt;/div&gt;
     &lt;div class=&quot;main-nav&quot; id=&quot;mainNav&quot;&gt;
       &lt;button class=&quot;nav-btn prev&quot; onclick=&quot;prevStep()&quot; id=&quot;prevBtn&quot;&gt;← 이전 단계&lt;/button&gt;
       &lt;button class=&quot;nav-btn next&quot; onclick=&quot;nextStep()&quot; id=&quot;nextBtn&quot;&gt;다음 단계 →&lt;/button&gt;
     &lt;/div&gt;
   &lt;/div&gt;
-  &lt;div id=&quot;finalSaveArea&quot; class=&quot;final-save-area&quot; style=&quot;display:none&quot;&gt;
+  &lt;div id=&quot;finalSaveArea&quot; class=&quot;final-save-area&quot;&gt;
     &lt;div class=&quot;next-area-label&quot;&gt;마지막 검토 후 저장&lt;/div&gt;
     &lt;button class=&quot;final-save-btn&quot; onclick=&quot;saveItem()&quot; id=&quot;saveBtn&quot;&gt;저장&lt;/button&gt;
   &lt;/div&gt;
@@ -652,7 +686,7 @@ button{border:0;border-radius:12px;padding:11px 14px;font-weight:900;cursor:poin
 
 &lt;section class=&quot;card&quot; style=&quot;grid-column:1/-1&quot;&gt;&lt;div class=&quot;toolbar&quot;&gt;&lt;h2&gt;④ 별도 관리&lt;/h2&gt;&lt;/div&gt;&lt;div class=&quot;tabs&quot;&gt;&lt;button class=&quot;tab active&quot; id=&quot;tabOpen&quot; onclick=&quot;setIssueTab(&#x27;open&#x27;)&quot;&gt;미완료 중간포인트&lt;/button&gt;&lt;button class=&quot;tab&quot; id=&quot;tabPhoto&quot; onclick=&quot;setIssueTab(&#x27;photo&#x27;)&quot;&gt;사진누락 포인트&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;table-wrap&quot;&gt;&lt;table class=&quot;list-table&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;날짜&lt;/th&gt;&lt;th&gt;상태&lt;/th&gt;&lt;th&gt;위치&lt;/th&gt;&lt;th&gt;작성자&lt;/th&gt;&lt;th&gt;종류&lt;/th&gt;&lt;th&gt;원사이즈&lt;/th&gt;&lt;th&gt;업체&lt;/th&gt;&lt;th&gt;특이사항&lt;/th&gt;&lt;th&gt;관리&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;issueBody&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;/section&gt;
 
-&lt;section class=&quot;card&quot; style=&quot;grid-column:1/-1&quot;&gt;&lt;div class=&quot;toolbar&quot;&gt;&lt;h2&gt;⑤ 누적 리스트&lt;/h2&gt;&lt;span class=&quot;muted&quot;&gt;날짜별 최근 시공순 / 수정 가능&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;table-wrap&quot;&gt;&lt;table class=&quot;list-table&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;날짜&lt;/th&gt;&lt;th&gt;상태&lt;/th&gt;&lt;th&gt;위치&lt;/th&gt;&lt;th&gt;작성자&lt;/th&gt;&lt;th&gt;종류&lt;/th&gt;&lt;th&gt;재질&lt;/th&gt;&lt;th&gt;구분&lt;/th&gt;&lt;th&gt;보온&lt;/th&gt;&lt;th&gt;원사이즈&lt;/th&gt;&lt;th&gt;타공&lt;/th&gt;&lt;th&gt;마감&lt;/th&gt;&lt;th&gt;업체&lt;/th&gt;&lt;th&gt;사진&lt;/th&gt;&lt;th&gt;특이사항&lt;/th&gt;&lt;th&gt;관리&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody id=&quot;tbody&quot;&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;/section&gt;
+&lt;section class=&quot;card&quot; style=&quot;grid-column:1/-1&quot;&gt;&lt;div class=&quot;toolbar&quot;&gt;&lt;h2&gt;⑤ 작업자별 누적 리스트&lt;/h2&gt;&lt;span class=&quot;muted&quot;&gt;작성자와 날짜로 조회 / 기존 데이터 유지&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;filter-bar&quot;&gt;&lt;select id=&quot;workerFilter&quot; onchange=&quot;renderRecords(getItems())&quot;&gt;&lt;option value=&quot;&quot;&gt;전체 작업자&lt;/option&gt;&lt;/select&gt;&lt;input type=&quot;date&quot; id=&quot;dateFilter&quot; onchange=&quot;renderRecords(getItems())&quot;&gt;&lt;button class=&quot;ghost&quot; onclick=&quot;clearRecordFilters()&quot;&gt;필터 초기화&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;record-grid&quot; id=&quot;recordsGrid&quot;&gt;&lt;/div&gt;&lt;/section&gt;
 &lt;/main&gt;
 
 
@@ -678,19 +712,25 @@ button{border:0;border-radius:12px;padding:11px 14px;font-weight:900;cursor:poin
 
 &lt;script&gt;
 const STORAGE_KEY=&quot;sup_firestop_records_v12&quot;; const WORKER_KEY=&quot;sup_worker_name_v12&quot;;
-let editingId=null, issueTab=&quot;open&quot;, currentStep=0;
+let editingId=null, issueTab=&quot;open&quot;, currentStep=0, reviewDirty=false;
 const stepNames=[&quot;기본&quot;,&quot;위치&quot;,&quot;시공&quot;,&quot;상태&quot;,&quot;검토&quot;];
-const floorList=[&quot;지하1층&quot;,&quot;1층&quot;,&quot;2층&quot;,&quot;3층&quot;,&quot;4층&quot;,&quot;5층&quot;,&quot;6층&quot;,&quot;7층&quot;,&quot;8층&quot;,&quot;ph1&quot;,&quot;ph2&quot;]; let floorIndex=4;
+const floorList=[&quot;지하1층&quot;,&quot;1층&quot;,&quot;2층&quot;,&quot;3층&quot;,&quot;4층&quot;,&quot;5층&quot;,&quot;6층&quot;,&quot;7층&quot;,&quot;8층&quot;,&quot;ph1&quot;,&quot;ph2&quot;]; let floorIndex=4, floorScrollTimer=null;
 const axisList=[&quot;K&quot;,&quot;L&quot;,&quot;M&quot;,&quot;N&quot;,&quot;O&quot;]; let axisStart=&quot;K&quot;, axisEnd=&quot;K&quot;, numStart=32, numEnd=32; let currentPreviewText=&quot;&quot;;
-const labels={worker:&quot;작성자&quot;,floor:&quot;층수&quot;,loc:&quot;위치&quot;,isDS:&quot;DS 구간&quot;,moduleTop:&quot;모듈상부&quot;,moduleLv:&quot;모듈상부 LV&quot;,type:&quot;종류&quot;,section:&quot;구분&quot;,insulated:&quot;보온여부&quot;,orig:&quot;원사이즈&quot;,hole:&quot;타공사이즈&quot;,finish:&quot;마감사이즈&quot;,company:&quot;설비업체&quot;,cert:&quot;품질인정서&quot;,photo:&quot;사진촬영여부&quot;,uploader:&quot;사진 업로드&quot;,workStatus:&quot;시공상태&quot;,memo:&quot;특이사항&quot;};
+const labels={sourceNote:&quot;현장 주석&quot;,worker:&quot;작성자&quot;,floor:&quot;층수&quot;,loc:&quot;위치&quot;,isDS:&quot;DS 구간&quot;,moduleTop:&quot;모듈상부&quot;,moduleLv:&quot;모듈상부 LV&quot;,type:&quot;종류&quot;,section:&quot;구분&quot;,insulated:&quot;보온여부&quot;,orig:&quot;원사이즈&quot;,hole:&quot;타공사이즈&quot;,finish:&quot;마감사이즈&quot;,company:&quot;설비업체&quot;,cert:&quot;품질인정서&quot;,photo:&quot;사진촬영여부&quot;,uploader:&quot;사진 업로드&quot;,workStatus:&quot;시공상태&quot;,memo:&quot;특이사항&quot;};
 function $(id){return document.getElementById(id)} function esc(s){return String(s??&quot;&quot;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,m=&gt;({&quot;&amp;&quot;:&quot;&amp;amp;&quot;,&quot;&lt;&quot;:&quot;&amp;lt;&quot;,&quot;&gt;&quot;:&quot;&amp;gt;&quot;,&quot;\&quot;&quot;:&quot;&amp;quot;&quot;,&quot;&#x27;&quot;:&quot;&amp;#039;&quot;}[m]))}
 function val(id){return ($(id)?.value??&quot;&quot;).trim()} function bool(id){return val(id)===&quot;true&quot;} function nowISO(){return new Date().toISOString()} function nowDisplay(){return new Date().toLocaleString(&quot;ko-KR&quot;)}
-function saveWorkerName(){if(!val(&quot;worker&quot;))return alert(&quot;작성자 이름을 입력해주세요.&quot;);localStorage.setItem(WORKER_KEY,val(&quot;worker&quot;));$(&quot;uploader&quot;).value=val(&quot;worker&quot;);applySavedWorkerName();updatePreview();alert(&quot;작성자 이름이 저장되었습니다.&quot;)}
+function scrollToField(id,focus=false){const el=$(id);if(!el)return;setTimeout(()=&gt;{el.scrollIntoView({behavior:&quot;smooth&quot;,block:&quot;center&quot;});if(focus&amp;&amp;typeof el.focus===&quot;function&quot;)setTimeout(()=&gt;el.focus({preventScroll:true}),350)},120)}
+function scrollToStep(n){currentStep=n;reviewDirty=n===4?false:reviewDirty;document.querySelector(`[data-step=&quot;${n}&quot;]`)?.scrollIntoView({behavior:&quot;smooth&quot;,block:&quot;start&quot;});renderStepper()}
+function saveWorkerName(){if(!val(&quot;worker&quot;))return alert(&quot;작성자 이름을 입력해주세요.&quot;);localStorage.setItem(WORKER_KEY,val(&quot;worker&quot;));$(&quot;uploader&quot;).value=val(&quot;worker&quot;);applySavedWorkerName();updatePreview();alert(&quot;작성자 이름이 저장되었습니다. 층수를 선택해주세요.&quot;)}
 function applySavedWorkerName(){const s=localStorage.getItem(WORKER_KEY);if(s){$(&quot;worker&quot;).value=s;if(!$(&quot;uploader&quot;).value)$(&quot;uploader&quot;).value=s;$(&quot;workerSavedName&quot;).textContent=s;$(&quot;workerSavedView&quot;).classList.remove(&quot;hidden&quot;)}}
 function changeWorkerName(){$(&quot;worker&quot;).focus();$(&quot;worker&quot;).select()}
-function changeFloor(d){floorIndex=Math.max(0,Math.min(floorList.length-1,floorIndex+d));$(&quot;floor&quot;).value=floorList[floorIndex];$(&quot;floorDisplay&quot;).textContent=floorList[floorIndex];updatePreview()}
+function changeFloor(d){floorIndex=Math.max(0,Math.min(floorList.length-1,floorIndex+d));$(&quot;floor&quot;).value=floorList[floorIndex];$(&quot;floorDisplay&quot;).textContent=floorList[floorIndex];updatePreview();clearTimeout(floorScrollTimer);floorScrollTimer=setTimeout(()=&gt;scrollToStep(1),800)}
 function syncFloorDisplay(){const i=floorList.indexOf(val(&quot;floor&quot;));floorIndex=i&gt;=0?i:4;$(&quot;floor&quot;).value=floorList[floorIndex];$(&quot;floorDisplay&quot;).textContent=floorList[floorIndex]}
 function floorToKey(f){f=String(f).toLowerCase();if(f.includes(&quot;지하1&quot;))return&quot;B1F&quot;;if(f===&quot;ph1&quot;)return&quot;PH1&quot;;if(f===&quot;ph2&quot;)return&quot;PH2&quot;;const n=f.match(/(\d+)/);return n?`${n[1]}F`:&quot;?F&quot;}
+function floorFromNote(text){const m=String(text||&quot;&quot;).toUpperCase().match(/\b(B1F|PH1|PH2|[1-8]F)\b/);if(!m)return&quot;&quot;;if(m[1]===&quot;B1F&quot;)return&quot;지하1층&quot;;if(m[1]===&quot;PH1&quot;)return&quot;ph1&quot;;if(m[1]===&quot;PH2&quot;)return&quot;ph2&quot;;return m[1].replace(&quot;F&quot;,&quot;층&quot;)}
+function locationFromNote(text){const s=String(text||&quot;&quot;).toUpperCase();const m=s.match(/\b([K-O]{1,2})\s*[-/]?\s*(\d{2,4})(?:\s*[~\-]\s*(\d{2}))?/);if(!m)return&quot;&quot;;let axis=m[1],digits=m[2],end=m[3]||&quot;&quot;;if(!end&amp;&amp;digits.length===4){end=digits.slice(2);digits=digits.slice(0,2)}return axis+(end?`${digits}~${end}`:digits)}
+function clearSourceNote(){$(&quot;sourceNote&quot;).value=&quot;&quot;;$(&quot;sourceNoteResult&quot;).textContent=&quot;인식 대기 중&quot;;updatePreview()}
+function applySourceNote(){const raw=val(&quot;sourceNote&quot;);if(!raw)return alert(&quot;현장 주석을 붙여넣어주세요.&quot;);const upper=raw.toUpperCase(),found=[];const floor=floorFromNote(raw);if(floor){$(&quot;floor&quot;).value=floor;syncFloorDisplay();found.push(`층수 ${floor}`)}const loc=locationFromNote(raw);if(loc){$(&quot;loc&quot;).value=loc;syncQuickLocFromManual();found.push(`위치 ${loc}`)}const isDS=/(^|\s)DS(\s|$)|디에스/.test(upper);setDS(isDS,false);if(isDS)found.push(&quot;DS 구간&quot;);const lv=upper.match(/(5000|7000)\s*LV/);if(/모듈\s*상부/.test(raw)||lv){setModule(lv?`${lv[1]}LV`:&quot;&quot;,false);found.push(lv?`모듈상부 ${lv[1]}LV`:&quot;모듈상부&quot;)}if(/덕트/.test(raw)){setChoice(&quot;type&quot;,&quot;덕트&quot;,false);found.push(&quot;덕트&quot;)}else if(/배관|파이프/.test(raw)){setChoice(&quot;type&quot;,&quot;배관&quot;,false);found.push(&quot;배관&quot;)}if(/비금속|PVC|CPVC/.test(upper)){setChoice(&quot;material&quot;,&quot;비금속&quot;,false);found.push(&quot;비금속&quot;)}else if(/금속/.test(raw)){setChoice(&quot;material&quot;,&quot;금속&quot;,false);found.push(&quot;금속&quot;)}if(/비보온|무보온/.test(raw)){setChoice(&quot;insulated&quot;,&quot;비보온&quot;,false);found.push(&quot;비보온&quot;)}else if(/보온/.test(raw)){setChoice(&quot;insulated&quot;,&quot;보온&quot;,false);found.push(&quot;보온&quot;)}const size=upper.match(/(\d{1,4})\s*A\b/);if(size){$(&quot;orig&quot;).value=`${size[1]}A`;found.push(`원사이즈 ${size[1]}A`)}if(/입상/.test(raw)){setChoice(&quot;section&quot;,&quot;입상&quot;,false);found.push(&quot;입상&quot;)}else{$(&quot;section&quot;).value=&quot;벽체&quot;}if(/전사진|후사진|사진/.test(raw)){setChoice(&quot;photo&quot;,&quot;O&quot;,false);found.push(&quot;사진촬영 O&quot;)}const companies=[&quot;세방덕트&quot;,&quot;세방배관&quot;,&quot;세보GP(배관)&quot;,&quot;대아(배관)&quot;,&quot;한양&quot;];const company=companies.find(x=&gt;raw.replace(/\s/g,&quot;&quot;).includes(x.replace(/\s/g,&quot;&quot;)));if(company){setCompany(company,false);found.push(`업체 ${company}`)}renderChoices();updatePreview();$(&quot;sourceNoteResult&quot;).innerHTML=found.length?`인식 완료: ${found.map(esc).join(&quot; · &quot;)}&lt;br&gt;&lt;span class=&quot;muted&quot;&gt;타공·마감·업체 등 없는 정보는 직접 입력해주세요.&lt;/span&gt;`:&quot;자동 인식된 항목이 없습니다. 원문은 저장되므로 필요한 값만 직접 입력해주세요.&quot;;scrollToStep(0)}
 function normalizeLocation(raw,floorText,isDS){let s=(raw||&quot;&quot;).toUpperCase().replace(/[()]/g,&quot; &quot;).replace(/디에스/g,&quot;&quot;).replace(/D\s*\/\s*S/g,&quot;&quot;).replace(/DS실/g,&quot;&quot;).replace(/\bDS\b/g,&quot;&quot;).replace(/\s+/g,&quot; &quot;).trim();const floor=floorToKey(floorText);const zone=isDS?&quot;DS&quot;:&quot;일반&quot;;let numRange=&quot;&quot;;const n=s.match(/(\d{1,2})\s*(?:~|-|\/)\s*(\d{1,2})/);if(n)numRange=`${Math.min(+n[1],+n[2])}-${Math.max(+n[1],+n[2])}`;else{const one=s.match(/(\d{1,2})/);if(one)numRange=one[1]}let letters=s.replace(/(\d{1,2})\s*(?:~|-|\/)?\s*(\d{1,2})?/g,&quot; &quot;).replace(/[^A-Z]/g,&quot;&quot;);if(letters.length&gt;=2)letters=letters.split(&quot;&quot;).sort().join(&quot;-&quot;);const key=[floor,isDS?&quot;DS&quot;:&quot;GENERAL&quot;,letters||&quot;?&quot;,numRange||&quot;?&quot;].join(&quot;_&quot;);return{floor,zone,letters:letters||&quot;?&quot;,numRange:numRange||&quot;?&quot;,key,display:`${floor} / ${zone} / ${letters||&quot;?&quot;} / ${numRange||&quot;?&quot;}`}}
 function outputPosition(item){const floor=floorToKey(item.floor);const parts=[floor];if(item.isDS)parts.push(&quot;DS&quot;);if(item.moduleTop){parts.push(&quot;모듈상부&quot;);parts.push(item.moduleLv)}parts.push(item.loc);return parts.join(&quot; &quot;)}
 function renderAxisButtons(){$(&quot;axisStartBtns&quot;).innerHTML=axisList.map(a=&gt;`&lt;button class=&quot;axis-btn ${axisStart===a?&#x27;active&#x27;:&#x27;&#x27;}&quot; type=&quot;button&quot; onclick=&quot;setAxisStart(&#x27;${a}&#x27;)&quot;&gt;${a}&lt;/button&gt;`).join(&quot;&quot;);$(&quot;axisEndBtns&quot;).innerHTML=axisList.map(a=&gt;`&lt;button class=&quot;axis-btn ${axisEnd===a?&#x27;active&#x27;:&#x27;&#x27;}&quot; type=&quot;button&quot; onclick=&quot;setAxisEnd(&#x27;${a}&#x27;)&quot;&gt;${a}&lt;/button&gt;`).join(&quot;&quot;);$(&quot;numStartDisplay&quot;).textContent=numStart;$(&quot;numEndDisplay&quot;).textContent=numEnd}
@@ -699,10 +739,10 @@ function changeNum(which,d){if(which===&quot;start&quot;){numStart=Math.max(32,M
 function quickLocString(){const axis=axisStart===axisEnd?axisStart:`${axisStart}${axisEnd}`;const nums=numStart===numEnd?String(numStart):`${Math.min(numStart,numEnd)}~${Math.max(numStart,numEnd)}`;return axis+nums}
 function applyQuickLoc(){renderAxisButtons();const s=quickLocString();$(&quot;loc&quot;).value=s;$(&quot;quickLocResult&quot;).textContent=&quot;빠른입력 결과: &quot;+s;updatePreview()}
 function syncQuickLocFromManual(){const raw=val(&quot;loc&quot;).toUpperCase();const letters=raw.replace(/(\d.*)$/,&quot;&quot;).replace(/[^KLMNO]/g,&quot;&quot;);const nums=raw.match(/(\d{1,2})(?:\s*(?:~|-|\/)\s*(\d{1,2}))?/);if(letters){axisStart=letters[0]||&quot;K&quot;;axisEnd=letters[1]||axisStart}if(nums){numStart=Math.max(32,Math.min(62,+nums[1]));numEnd=nums[2]?Math.max(32,Math.min(62,+nums[2])):numStart}renderAxisButtons();$(&quot;quickLocResult&quot;).textContent=&quot;빠른입력 결과: &quot;+quickLocString()}
-function setDS(on){$(&quot;isDS&quot;).value=on?&quot;true&quot;:&quot;false&quot;;$(&quot;dsOffBtn&quot;).classList.toggle(&quot;active&quot;,!on);$(&quot;dsOnBtn&quot;).classList.toggle(&quot;active&quot;,on);updatePreview()}
-function setModule(lv){$(&quot;moduleTop&quot;).value=lv?&quot;true&quot;:&quot;false&quot;;$(&quot;moduleLv&quot;).value=lv;$(&quot;moduleNoneBtn&quot;).classList.toggle(&quot;active&quot;,!lv);$(&quot;module5000Btn&quot;).classList.toggle(&quot;active&quot;,lv===&quot;5000LV&quot;);$(&quot;module7000Btn&quot;).classList.toggle(&quot;active&quot;,lv===&quot;7000LV&quot;);updatePreview()}
-function setChoice(field,value){$(field).value=value;renderChoices();updatePreview()}
-function setCompany(value){$(&quot;company&quot;).value=value;$(&quot;companyCustom&quot;).value=&quot;&quot;;renderChoices();updatePreview()}
+function setDS(on,move=true){$(&quot;isDS&quot;).value=on?&quot;true&quot;:&quot;false&quot;;if($(&quot;dsCheck&quot;))$(&quot;dsCheck&quot;).checked=on;$(&quot;dsBox&quot;)?.classList.toggle(&quot;ds-active&quot;,on);if($(&quot;dsStateText&quot;))$(&quot;dsStateText&quot;).textContent=on?&quot;현재: DS 구간 선택됨&quot;:&quot;현재: 일반 구간 (기본값)&quot;;updatePreview();if(move)scrollToField(&quot;moduleNoneBtn&quot;)}
+function setModule(lv,move=true){$(&quot;moduleTop&quot;).value=lv?&quot;true&quot;:&quot;false&quot;;$(&quot;moduleLv&quot;).value=lv;$(&quot;moduleNoneBtn&quot;).classList.toggle(&quot;active&quot;,!lv);$(&quot;module5000Btn&quot;).classList.toggle(&quot;active&quot;,lv===&quot;5000LV&quot;);$(&quot;module7000Btn&quot;).classList.toggle(&quot;active&quot;,lv===&quot;7000LV&quot;);updatePreview();if(move)scrollToField(&quot;typePipeBtn&quot;)}
+function setChoice(field,value,move=true){$(field).value=value;renderChoices();updatePreview();const next={type:value===&quot;배관&quot;?&quot;matMetalBtn&quot;:&quot;sectionWallBtn&quot;,material:&quot;sectionWallBtn&quot;,section:&quot;insulYesBtn&quot;,insulated:&quot;orig&quot;,cert:&quot;photoOBtn&quot;,photo:&quot;uploader&quot;}[field];if(move&amp;&amp;next)scrollToField(next,next===&quot;orig&quot;||next===&quot;uploader&quot;)}
+function setCompany(value,move=true){$(&quot;company&quot;).value=value;$(&quot;companyCustom&quot;).value=&quot;&quot;;renderChoices();updatePreview();if(move)scrollToField(&quot;certOBtn&quot;)}
 function setCompanyCustom(){const v=val(&quot;companyCustom&quot;);$(&quot;company&quot;).value=v;renderChoices();updatePreview()}
 function renderChoices(){[
 &quot;typePipeBtn&quot;,&quot;typeDuctBtn&quot;,&quot;matMetalBtn&quot;,&quot;matNonMetalBtn&quot;,&quot;sectionWallBtn&quot;,&quot;sectionRiseBtn&quot;,&quot;insulYesBtn&quot;,&quot;insulNoBtn&quot;,
@@ -730,14 +770,11 @@ if(val(&quot;cert&quot;)===&quot;확인필요&quot;)$(&quot;certCheckBtn&quot;)?
 if(val(&quot;photo&quot;)===&quot;O&quot;)$(&quot;photoOBtn&quot;)?.classList.add(&quot;active&quot;);
 if(val(&quot;photo&quot;)===&quot;X&quot;)$(&quot;photoXBtn&quot;)?.classList.add(&quot;active&quot;);
 }
-function setStatus(s){$(&quot;workStatus&quot;).value=s;$(&quot;partialDone&quot;).value=s===&quot;중간완료&quot;?&quot;true&quot;:&quot;false&quot;;$(&quot;continuedDone&quot;).value=s===&quot;이어서완료&quot;?&quot;true&quot;:&quot;false&quot;;[&quot;statusDoneBtn&quot;,&quot;statusPartialBtn&quot;,&quot;statusContinueBtn&quot;].forEach(id=&gt;$(id).classList.remove(&quot;active&quot;));if(s===&quot;완료&quot;)$(&quot;statusDoneBtn&quot;).classList.add(&quot;active&quot;);if(s===&quot;중간완료&quot;)$(&quot;statusPartialBtn&quot;).classList.add(&quot;active&quot;);if(s===&quot;이어서완료&quot;)$(&quot;statusContinueBtn&quot;).classList.add(&quot;active&quot;);updatePreview()}
-function sizeAutoNext(cur,next){const el=$(cur);el.value=el.value.replace(/\D/g,&quot;&quot;);syncSizeFields(false);if(el.value.length&gt;=3&amp;&amp;document.activeElement===el)$(next).focus()}
-function sizeSecondInput(cur,next){const el=$(cur);el.value=el.value.replace(/\D/g,&quot;&quot;);syncSizeFields(false);if(el.value.length&gt;=3&amp;&amp;document.activeElement===el)$(next).focus()} 
-function syncSizeFields(update=true){const hw=val(&quot;holeW&quot;).replace(/\D/g,&quot;&quot;),hh=val(&quot;holeH&quot;).replace(/\D/g,&quot;&quot;),fw=val(&quot;finishW&quot;).replace(/\D/g,&quot;&quot;),fh=val(&quot;finishH&quot;).replace(/\D/g,&quot;&quot;);$(&quot;hole&quot;).value=hw&amp;&amp;hh?`${hw}*${hh}`:&quot;&quot;;$(&quot;finish&quot;).value=fw&amp;&amp;fh?`${fw}*${fh}`:&quot;&quot;;if(update)updatePreview()}
-function splitSizeToPair(size,w,h){const m=String(size||&quot;&quot;).match(/(\d+)\s*[*xX×]\s*(\d+)/);$(w).value=m?m[1]:&quot;&quot;;$(h).value=m?m[2]:&quot;&quot;}
-function validateStep(step){if(step===0&amp;&amp;!val(&quot;worker&quot;))return alert(&quot;작성자 이름을 입력해주세요.&quot;),false;if(step===1&amp;&amp;!val(&quot;loc&quot;))return alert(&quot;위치를 입력해주세요.&quot;),false;if(step===2){syncSizeFields(false);if(!val(&quot;type&quot;)||!val(&quot;section&quot;)||!val(&quot;insulated&quot;))return alert(&quot;종류/구분/보온여부를 선택해주세요.&quot;),false;if(val(&quot;type&quot;)===&quot;배관&quot;&amp;&amp;!val(&quot;material&quot;))return alert(&quot;배관 재질 구분(금속/비금속)을 선택해주세요.&quot;),false;if(!val(&quot;orig&quot;))return alert(&quot;원사이즈를 입력해주세요.&quot;),false;if(!val(&quot;hole&quot;)||!val(&quot;finish&quot;))return alert(&quot;타공/마감 사이즈를 입력해주세요.&quot;),false}if(step===3){if(!val(&quot;company&quot;)||!val(&quot;cert&quot;)||!val(&quot;photo&quot;)||!val(&quot;workStatus&quot;))return alert(&quot;업체/인정서/사진/시공상태를 선택해주세요.&quot;),false}return true}
-function itemFromForm(existing=null){syncSizeFields(false);const norm=normalizeLocation(val(&quot;loc&quot;),val(&quot;floor&quot;),bool(&quot;isDS&quot;));const status=val(&quot;workStatus&quot;)||&quot;완료&quot;;const item={id:existing?.id||crypto.randomUUID(),worker:val(&quot;worker&quot;),tool:&quot;SUP&quot;,floor:val(&quot;floor&quot;),loc:val(&quot;loc&quot;),isDS:bool(&quot;isDS&quot;),norm,moduleTop:bool(&quot;moduleTop&quot;),moduleLv:val(&quot;moduleLv&quot;),type:val(&quot;type&quot;),material:val(&quot;material&quot;),section:val(&quot;section&quot;),insulated:val(&quot;insulated&quot;),orig:val(&quot;orig&quot;).toUpperCase(),hole:val(&quot;hole&quot;),finish:val(&quot;finish&quot;),boardExtra:val(&quot;boardExtra&quot;),company:val(&quot;company&quot;),cert:val(&quot;cert&quot;),photo:val(&quot;photo&quot;),uploader:val(&quot;uploader&quot;),status,partialDone:status===&quot;중간완료&quot;,continuedDone:status===&quot;이어서완료&quot;,memo:val(&quot;memo&quot;)||&quot;없음&quot;,createdAt:existing?.createdAt||nowISO(),createdDisplay:existing?.createdDisplay||nowDisplay(),createdBy:existing?.createdBy||val(&quot;worker&quot;),updatedAt:existing?.updatedAt||&quot;&quot;,updatedDisplay:existing?.updatedDisplay||&quot;&quot;,updatedBy:existing?.updatedBy||&quot;&quot;,editCount:existing?.editCount||0,history:existing?.history||[]};item.outputPosition=outputPosition(item);item.pointKey=[item.norm.key,item.type,item.material,item.orig,item.company,item.section].join(&quot;|&quot;);return item}
-function comparable(it){let o={};[&quot;worker&quot;,&quot;floor&quot;,&quot;loc&quot;,&quot;isDS&quot;,&quot;moduleTop&quot;,&quot;moduleLv&quot;,&quot;type&quot;,&quot;material&quot;,&quot;section&quot;,&quot;insulated&quot;,&quot;orig&quot;,&quot;hole&quot;,&quot;finish&quot;,&quot;boardExtra&quot;,&quot;company&quot;,&quot;cert&quot;,&quot;photo&quot;,&quot;uploader&quot;,&quot;status&quot;,&quot;memo&quot;,&quot;outputPosition&quot;,&quot;pointKey&quot;].forEach(k=&gt;o[k]=it[k]);return o}
+function setStatus(s,move=true){$(&quot;workStatus&quot;).value=s;$(&quot;partialDone&quot;).value=s===&quot;중간완료&quot;?&quot;true&quot;:&quot;false&quot;;$(&quot;continuedDone&quot;).value=s===&quot;이어서완료&quot;?&quot;true&quot;:&quot;false&quot;;[&quot;statusDoneBtn&quot;,&quot;statusPartialBtn&quot;,&quot;statusContinueBtn&quot;].forEach(id=&gt;$(id).classList.remove(&quot;active&quot;));if(s===&quot;완료&quot;)$(&quot;statusDoneBtn&quot;).classList.add(&quot;active&quot;);if(s===&quot;중간완료&quot;)$(&quot;statusPartialBtn&quot;).classList.add(&quot;active&quot;);if(s===&quot;이어서완료&quot;)$(&quot;statusContinueBtn&quot;).classList.add(&quot;active&quot;);updatePreview();if(move)scrollToField(&quot;memo&quot;,true)}
+function normalizeSize(v){return String(v||&quot;&quot;).trim().toUpperCase().replace(/[X×]/g,&quot;*&quot;).replace(/\s*\*\s*/g,&quot;*&quot;)}
+function validateStep(step){if(step===0&amp;&amp;!val(&quot;worker&quot;))return alert(&quot;작성자 이름을 입력해주세요.&quot;),false;if(step===1&amp;&amp;!val(&quot;loc&quot;))return alert(&quot;위치를 입력해주세요.&quot;),false;if(step===2){if(!val(&quot;type&quot;)||!val(&quot;section&quot;)||!val(&quot;insulated&quot;))return alert(&quot;종류/구분/보온여부를 선택해주세요.&quot;),false;if(val(&quot;type&quot;)===&quot;배관&quot;&amp;&amp;!val(&quot;material&quot;))return alert(&quot;배관 재질 구분(금속/비금속)을 선택해주세요.&quot;),false;if(!val(&quot;orig&quot;))return alert(&quot;원사이즈를 입력해주세요.&quot;),false;if(!val(&quot;hole&quot;)||!val(&quot;finish&quot;))return alert(&quot;타공/마감 사이즈를 입력해주세요.&quot;),false}if(step===3){if(!val(&quot;company&quot;)||!val(&quot;cert&quot;)||!val(&quot;photo&quot;)||!val(&quot;workStatus&quot;))return alert(&quot;업체/인정서/사진/시공상태를 선택해주세요.&quot;),false}return true}
+function itemFromForm(existing=null){const norm=normalizeLocation(val(&quot;loc&quot;),val(&quot;floor&quot;),bool(&quot;isDS&quot;));const status=val(&quot;workStatus&quot;)||&quot;완료&quot;;const item={id:existing?.id||crypto.randomUUID(),sourceNote:val(&quot;sourceNote&quot;),worker:val(&quot;worker&quot;),tool:&quot;SUP&quot;,floor:val(&quot;floor&quot;),loc:val(&quot;loc&quot;),isDS:bool(&quot;isDS&quot;),norm,moduleTop:bool(&quot;moduleTop&quot;),moduleLv:val(&quot;moduleLv&quot;),type:val(&quot;type&quot;),material:val(&quot;material&quot;),section:val(&quot;section&quot;)||&quot;벽체&quot;,insulated:val(&quot;insulated&quot;),orig:normalizeSize(val(&quot;orig&quot;)),hole:normalizeSize(val(&quot;hole&quot;)),finish:normalizeSize(val(&quot;finish&quot;)),boardExtra:val(&quot;boardExtra&quot;),company:val(&quot;company&quot;),cert:val(&quot;cert&quot;),photo:val(&quot;photo&quot;),uploader:val(&quot;uploader&quot;),status,partialDone:status===&quot;중간완료&quot;,continuedDone:status===&quot;이어서완료&quot;,memo:val(&quot;memo&quot;)||&quot;없음&quot;,createdAt:existing?.createdAt||nowISO(),createdDisplay:existing?.createdDisplay||nowDisplay(),createdBy:existing?.createdBy||val(&quot;worker&quot;),updatedAt:existing?.updatedAt||&quot;&quot;,updatedDisplay:existing?.updatedDisplay||&quot;&quot;,updatedBy:existing?.updatedBy||&quot;&quot;,editCount:existing?.editCount||0,history:existing?.history||[]};item.outputPosition=outputPosition(item);item.pointKey=[item.norm.key,item.type,item.material,item.orig,item.company,item.section].join(&quot;|&quot;);return item}
+function comparable(it){let o={};[&quot;sourceNote&quot;,&quot;worker&quot;,&quot;floor&quot;,&quot;loc&quot;,&quot;isDS&quot;,&quot;moduleTop&quot;,&quot;moduleLv&quot;,&quot;type&quot;,&quot;material&quot;,&quot;section&quot;,&quot;insulated&quot;,&quot;orig&quot;,&quot;hole&quot;,&quot;finish&quot;,&quot;boardExtra&quot;,&quot;company&quot;,&quot;cert&quot;,&quot;photo&quot;,&quot;uploader&quot;,&quot;status&quot;,&quot;memo&quot;,&quot;outputPosition&quot;,&quot;pointKey&quot;].forEach(k=&gt;o[k]=it[k]);return o}
 function getDiff(b,a){const bb=comparable(b),aa=comparable(a),d=[];Object.keys(aa).forEach(k=&gt;{if(String(bb[k]??&quot;&quot;)!==String(aa[k]??&quot;&quot;))d.push({label:labels[k]||k,before:bb[k]??&quot;&quot;,after:aa[k]??&quot;&quot;})});return d}
 function formatKakao(i){let l=[
 `공구 : SUP`,
@@ -774,7 +811,7 @@ function parseKakaoText(text, original){
   String(text||&quot;&quot;).split(/\n/).forEach(line=&gt;{
     const idx = line.indexOf(&quot;:&quot;);
     if(idx === -1) return;
-    const key = line.slice(0, idx).trim();
+    const key = line.slice(0, idx).trim().replace(/^\\*/, &quot;&quot;);
     const value = line.slice(idx+1).trim();
     data[key] = value;
   });
@@ -887,15 +924,84 @@ function saveQuickEdit(){
   alert(&quot;수정 저장되었습니다.&quot;);
 }
 
-function updateReview(i){$(&quot;reviewBox&quot;).innerHTML=[[&quot;작성자&quot;,i.worker],[&quot;위치&quot;,i.outputPosition],[&quot;시공상태&quot;,i.status],[&quot;종류/구분&quot;,`${i.type||&quot;-&quot;}${i.material? &quot; / &quot;+i.material:&quot;&quot;} / ${i.section||&quot;-&quot;}`],[&quot;원사이즈&quot;,i.orig],[&quot;타공/마감&quot;,`${i.hole||&quot;-&quot;} / ${i.finish||&quot;-&quot;}`],[&quot;사진&quot;,i.photo],[&quot;특이사항&quot;,i.memo]].map(([k,v])=&gt;`&lt;div&gt;&lt;b&gt;${k}&lt;/b&gt;${esc(v).replaceAll(&quot;\n&quot;,&quot;&lt;br&gt;&quot;)}&lt;/div&gt;`).join(&quot;&quot;)}
-function updatePreview(){const item=itemFromForm(editingId?getItems().find(x=&gt;x.id===editingId):null);currentPreviewText=formatKakao(item);$(&quot;normView&quot;).textContent=&quot;출력 위치: &quot;+item.outputPosition+&quot; / 내부 위치키: &quot;+item.norm.key;updateReview(item);updateModeBanner();renderStepper();renderSendList(getItems())}
-function renderStepper(){$(&quot;stepper&quot;).innerHTML=stepNames.map((n,i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;step-pill ${i===currentStep?&#x27;active&#x27;:i&lt;currentStep?&#x27;done&#x27;:&#x27;&#x27;}&quot; onclick=&quot;goStep(${i})&quot;&gt;${i+1}. ${n}&lt;/button&gt;`).join(&quot;&quot;);document.querySelectorAll(&quot;.step-panel&quot;).forEach(p=&gt;p.classList.toggle(&quot;active&quot;,Number(p.dataset.step)===currentStep));const isFirst=currentStep===0;const isLast=currentStep===4;$(&quot;prevBtn&quot;).disabled=isFirst;$(&quot;prevBtn&quot;).classList.toggle(&quot;hidden&quot;,isFirst);$(&quot;nextNavArea&quot;).style.display=isLast?&quot;none&quot;:&quot;block&quot;;$(&quot;finalSaveArea&quot;).style.display=isLast?&quot;block&quot;:&quot;none&quot;;$(&quot;mainNav&quot;).classList.toggle(&quot;single&quot;,isFirst);$(&quot;nextBtn&quot;).textContent=currentStep===3?&quot;검토 단계로 이동 →&quot;:&quot;다음 단계 →&quot;;$(&quot;saveBtn&quot;).textContent=editingId?&quot;수정 저장&quot;:&quot;저장&quot;;}
+function editReviewText(){reviewDirty=true;currentPreviewText=$(&quot;reviewText&quot;).value}
+function finalItemFromForm(existing=null){const base=itemFromForm(existing);return reviewDirty&amp;&amp;val(&quot;reviewText&quot;)?parseKakaoText(val(&quot;reviewText&quot;),base):base}
+
+function skipDirectKakaoForm(){
+  const el = document.getElementById(&quot;inputStep0&quot;);
+  if(el) el.scrollIntoView({behavior:&quot;smooth&quot;, block:&quot;start&quot;});
+}
+function buildDirectFallbackItem(){
+  const base = itemFromForm(null);
+  base.id = crypto.randomUUID();
+  base.createdAt = nowISO();
+  base.createdDisplay = nowDisplay();
+  base.createdBy = val(&quot;worker&quot;) || &quot;&quot;;
+  base.updatedAt = &quot;&quot;;
+  base.updatedDisplay = &quot;&quot;;
+  base.updatedBy = &quot;&quot;;
+  base.editCount = 0;
+  base.history = [];
+  return base;
+}
+function itemFromDirectKakao(){
+  const text = $(&quot;directKakaoText&quot;).value || &quot;&quot;;
+  const item = parseKakaoText(text, buildDirectFallbackItem());
+  item.worker = item.worker || val(&quot;worker&quot;) || item.createdBy || &quot;&quot;;
+  item.createdBy = item.createdBy || item.worker || &quot;&quot;;
+  item.cert = item.cert || &quot;O&quot;;
+  item.photo = item.photo || &quot;O&quot;;
+  item.memo = item.memo || &quot;없음&quot;;
+  item.text = formatKakao(item);
+  return item;
+}
+async function copyDirectKakaoForm(){
+  const raw = ($(&quot;directKakaoText&quot;).value || &quot;&quot;).trim();
+  if(!raw){ alert(&quot;복사할 양식이 없습니다.&quot;); return; }
+  const ok = await copyToClipboard(raw);
+  if(ok) alert(&quot;양식이 클립보드에 복사되었습니다.&quot;);
+  else alert(&quot;복사에 실패했습니다. 텍스트를 직접 길게 눌러 복사해주세요.&quot;);
+}
+function applyDirectKakaoToSteps(){
+  const item = itemFromDirectKakao();
+
+  if(item.floor){ $(&quot;floor&quot;).value = item.floor; syncFloorDisplay(); }
+  if(item.loc) $(&quot;loc&quot;).value = item.loc;
+  setDS(!!item.isDS, false);
+  setModule(item.moduleTop ? item.moduleLv : &quot;&quot;, false);
+
+  $(&quot;type&quot;).value = item.type || &quot;&quot;;
+  $(&quot;material&quot;).value = item.material || &quot;&quot;;
+  $(&quot;section&quot;).value = item.section || &quot;벽체&quot;;
+  $(&quot;insulated&quot;).value = item.insulated || &quot;&quot;;
+  $(&quot;orig&quot;).value = item.orig || &quot;&quot;;
+  $(&quot;hole&quot;).value = item.hole || &quot;&quot;;
+  $(&quot;finish&quot;).value = item.finish || &quot;&quot;;
+  $(&quot;boardExtra&quot;).value = item.boardExtra || &quot;&quot;;
+  $(&quot;company&quot;).value = item.company || &quot;&quot;;
+  if($(&quot;companyCustom&quot;)) $(&quot;companyCustom&quot;).value = &quot;&quot;;
+  $(&quot;cert&quot;).value = item.cert || &quot;O&quot;;
+  $(&quot;photo&quot;).value = item.photo || &quot;O&quot;;
+  $(&quot;uploader&quot;).value = item.uploader || &quot;&quot;;
+  $(&quot;memo&quot;).value = item.memo || &quot;없음&quot;;
+  setStatus(item.status || &quot;&quot;);
+  renderChoices();
+  updatePreview();
+
+  const el = document.getElementById(&quot;inputStep0&quot;);
+  if(el) el.scrollIntoView({behavior:&quot;smooth&quot;, block:&quot;start&quot;});
+  alert(&quot;입력폼에 반영했습니다. 단계별 항목을 확인한 뒤 저장하세요.&quot;);
+}
+
+function updateReview(i){if($(&quot;reviewText&quot;)&amp;&amp;(!reviewDirty||currentStep!==4))$(&quot;reviewText&quot;).value=formatKakao(i)}
+function updatePreview(){const item=itemFromForm(editingId?getItems().find(x=&gt;x.id===editingId):null);const generated=formatKakao(item);if(!reviewDirty||currentStep!==4)currentPreviewText=generated;$(&quot;normView&quot;).textContent=&quot;출력 위치: &quot;+item.outputPosition+&quot; / 내부 위치키: &quot;+item.norm.key;updateReview(item);updateModeBanner();renderStepper();renderSendList(getItems())}
+function renderStepper(){$(&quot;stepper&quot;).innerHTML=stepNames.map((n,i)=&gt;`&lt;button type=&quot;button&quot; class=&quot;step-pill ${i===currentStep?&#x27;active&#x27;:&#x27;&#x27;}&quot; onclick=&quot;scrollToStep(${i})&quot;&gt;${i+1}. ${n}&lt;/button&gt;`).join(&quot;&quot;);$(&quot;nextNavArea&quot;).style.display=&quot;none&quot;;$(&quot;finalSaveArea&quot;).style.display=&quot;block&quot;;$(&quot;saveBtn&quot;).textContent=editingId?&quot;수정 저장&quot;:&quot;저장&quot;;}
 function updateModeBanner(){const b=$(&quot;modeBanner&quot;);if(editingId){b.classList.add(&quot;edit&quot;);b.innerHTML=&#x27;수정 모드&lt;span class=&quot;sub&quot;&gt;기존 기록을 수정 중입니다. 저장하면 수정이력에 변경 전/후가 남습니다.&lt;/span&gt;&#x27;;}else{b.classList.remove(&quot;edit&quot;);b.innerHTML=&#x27;신규 입력 모드&lt;span class=&quot;sub&quot;&gt;새 작업 포인트를 작성 중입니다.&lt;/span&gt;&#x27;;}}
-function goStep(n){if(n&gt;currentStep&amp;&amp;!validateStep(currentStep))return;currentStep=n;updatePreview()}function nextStep(){if(!validateStep(currentStep))return;if(currentStep&lt;4)currentStep++;updatePreview()}function prevStep(){if(currentStep&gt;0)currentStep--;updatePreview()}
+function goStep(n){scrollToStep(n)}function nextStep(){scrollToStep(Math.min(4,currentStep+1))}function prevStep(){scrollToStep(Math.max(0,currentStep-1))}
 function getItems(){return JSON.parse(localStorage.getItem(STORAGE_KEY)||&quot;[]&quot;)}function setItems(x){localStorage.setItem(STORAGE_KEY,JSON.stringify(x))}
-function saveItem(){for(let i=0;i&lt;4;i++){if(!validateStep(i))return}localStorage.setItem(WORKER_KEY,val(&quot;worker&quot;));const items=getItems();if(editingId){const idx=items.findIndex(x=&gt;x.id===editingId),before=items[idx],after=itemFromForm(before),diff=getDiff(before,after);if(diff.length){after.editCount=(before.editCount||0)+1;after.updatedAt=nowISO();after.updatedDisplay=nowDisplay();after.updatedBy=val(&quot;worker&quot;);after.history=[...(before.history||[]),{at:after.updatedDisplay,by:after.updatedBy,diffs:diff}]}items[idx]=after;editingId=null;$(&quot;saveBtn&quot;).innerHTML=&quot;저장&quot;;updateModeBanner()}else items.unshift(itemFromForm(null));setItems(items);render();alert(&quot;저장되었습니다.&quot;)}
-function resetForm(){editingId=null;currentStep=0;$(&quot;saveBtn&quot;).innerHTML=&quot;저장&quot;;updateModeBanner();$(&quot;floor&quot;).value=&quot;4층&quot;;syncFloorDisplay();axisStart=axisEnd=&quot;K&quot;;numStart=numEnd=32;renderAxisButtons();$(&quot;loc&quot;).value=&quot;K32&quot;;setDS(false);setModule(&quot;&quot;);[&quot;type&quot;,&quot;material&quot;,&quot;section&quot;,&quot;insulated&quot;,&quot;company&quot;,&quot;cert&quot;,&quot;photo&quot;,&quot;workStatus&quot;].forEach(id=&gt;$(id).value=&quot;&quot;);renderChoices();setStatus(&quot;&quot;);$(&quot;orig&quot;).value=&quot;&quot;;[&quot;holeW&quot;,&quot;holeH&quot;,&quot;finishW&quot;,&quot;finishH&quot;,&quot;hole&quot;,&quot;finish&quot;,&quot;boardExtra&quot;].forEach(id=&gt;$(id).value=&quot;&quot;);$(&quot;uploader&quot;).value=val(&quot;worker&quot;);$(&quot;memo&quot;).value=&quot;&quot;;updatePreview()}
-function loadToForm(id){const it=getItems().find(x=&gt;x.id===id);if(!it)return;editingId=id;currentStep=0;$(&quot;saveBtn&quot;).innerHTML=&quot;수정 저장&quot;;updateModeBanner();$(&quot;worker&quot;).value=it.worker;$(&quot;floor&quot;).value=it.floor;syncFloorDisplay();$(&quot;loc&quot;).value=it.loc;syncQuickLocFromManual();setDS(!!it.isDS);setModule(it.moduleTop?it.moduleLv:&quot;&quot;);[&quot;type&quot;,&quot;material&quot;,&quot;section&quot;,&quot;insulated&quot;,&quot;company&quot;].forEach(k=&gt;$(k).value=it[k]||&quot;&quot;);$(&quot;cert&quot;).value=it.cert||&quot;O&quot;;$(&quot;photo&quot;).value=it.photo||&quot;O&quot;;renderChoices();setStatus(it.status||&quot;완료&quot;);$(&quot;orig&quot;).value=it.orig||&quot;&quot;;splitSizeToPair(it.hole,&quot;holeW&quot;,&quot;holeH&quot;);splitSizeToPair(it.finish,&quot;finishW&quot;,&quot;finishH&quot;);syncSizeFields(false);$(&quot;boardExtra&quot;).value=it.boardExtra||&quot;&quot;;$(&quot;uploader&quot;).value=it.uploader||&quot;&quot;;$(&quot;memo&quot;).value=it.memo===&quot;없음&quot;?&quot;&quot;:(it.memo||&quot;&quot;);updatePreview();window.scrollTo({top:0,behavior:&quot;smooth&quot;})}
+function saveItem(){for(let i=0;i&lt;4;i++){if(!validateStep(i))return}localStorage.setItem(WORKER_KEY,val(&quot;worker&quot;));const items=getItems();if(editingId){const idx=items.findIndex(x=&gt;x.id===editingId),before=items[idx],after=finalItemFromForm(before),diff=getDiff(before,after);if(diff.length){after.editCount=(before.editCount||0)+1;after.updatedAt=nowISO();after.updatedDisplay=nowDisplay();after.updatedBy=val(&quot;worker&quot;);after.history=[...(before.history||[]),{at:after.updatedDisplay,by:after.updatedBy,diffs:diff}]}items[idx]=after;editingId=null;$(&quot;saveBtn&quot;).innerHTML=&quot;저장&quot;;updateModeBanner()}else items.unshift(finalItemFromForm(null));reviewDirty=false;setItems(items);render();alert(&quot;저장되었습니다.&quot;)}
+function resetForm(){editingId=null;currentStep=0;reviewDirty=false;$(&quot;saveBtn&quot;).innerHTML=&quot;저장&quot;;updateModeBanner();clearSourceNote();$(&quot;floor&quot;).value=&quot;4층&quot;;syncFloorDisplay();axisStart=axisEnd=&quot;K&quot;;numStart=numEnd=32;renderAxisButtons();$(&quot;loc&quot;).value=&quot;K32&quot;;setDS(false,false);setModule(&quot;&quot;,false);[&quot;type&quot;,&quot;material&quot;,&quot;insulated&quot;,&quot;company&quot;,&quot;cert&quot;,&quot;photo&quot;,&quot;workStatus&quot;].forEach(id=&gt;$(id).value=&quot;&quot;);$(&quot;section&quot;).value=&quot;벽체&quot;;renderChoices();setStatus(&quot;&quot;,false);[&quot;orig&quot;,&quot;hole&quot;,&quot;finish&quot;,&quot;boardExtra&quot;].forEach(id=&gt;$(id).value=&quot;&quot;);$(&quot;uploader&quot;).value=val(&quot;worker&quot;);$(&quot;memo&quot;).value=&quot;&quot;;updatePreview();scrollToStep(0)}
+function loadToForm(id){const it=getItems().find(x=&gt;x.id===id);if(!it)return;editingId=id;currentStep=0;reviewDirty=false;$(&quot;saveBtn&quot;).innerHTML=&quot;수정 저장&quot;;updateModeBanner();$(&quot;sourceNote&quot;).value=it.sourceNote||&quot;&quot;;$(&quot;sourceNoteResult&quot;).textContent=it.sourceNote?&quot;저장된 현장 주석&quot;:&quot;인식 대기 중&quot;;$(&quot;worker&quot;).value=it.worker;$(&quot;floor&quot;).value=it.floor;syncFloorDisplay();$(&quot;loc&quot;).value=it.loc;syncQuickLocFromManual();setDS(!!it.isDS,false);setModule(it.moduleTop?it.moduleLv:&quot;&quot;,false);[&quot;type&quot;,&quot;material&quot;,&quot;section&quot;,&quot;insulated&quot;,&quot;company&quot;].forEach(k=&gt;$(k).value=it[k]||&quot;&quot;);$(&quot;cert&quot;).value=it.cert||&quot;O&quot;;$(&quot;photo&quot;).value=it.photo||&quot;O&quot;;renderChoices();setStatus(it.status||&quot;완료&quot;,false);$(&quot;orig&quot;).value=it.orig||&quot;&quot;;$(&quot;hole&quot;).value=it.hole||&quot;&quot;;$(&quot;finish&quot;).value=it.finish||&quot;&quot;;$(&quot;boardExtra&quot;).value=it.boardExtra||&quot;&quot;;$(&quot;uploader&quot;).value=it.uploader||&quot;&quot;;$(&quot;memo&quot;).value=it.memo===&quot;없음&quot;?&quot;&quot;:(it.memo||&quot;&quot;);updatePreview();scrollToStep(0)}
 function deleteItem(id){if(confirm(&quot;삭제할까요?&quot;)){setItems(getItems().filter(x=&gt;x.id!==id));render()}}function clearAll(){if(confirm(&quot;전체 삭제할까요?&quot;)){localStorage.removeItem(STORAGE_KEY);render()}}
 async function copyToClipboard(t){try{if(navigator.clipboard&amp;&amp;window.isSecureContext)await navigator.clipboard.writeText(t);else fallbackCopy(t);return true}catch(e){try{fallbackCopy(t);return true}catch(err){alert(&quot;복사가 차단되었습니다.&quot;);return false}}}
 function fallbackCopy(t){const a=document.createElement(&quot;textarea&quot;);a.value=t;a.style.position=&quot;fixed&quot;;a.style.left=&quot;-9999px&quot;;document.body.appendChild(a);a.focus();a.select();document.execCommand(&quot;copy&quot;);document.body.removeChild(a)}
@@ -904,31 +1010,28 @@ function dateKey(t){const d=new Date(t),x=isNaN(d)?new Date():d;return`${x.getFu
 function toggleDay(k){$(&quot;day_&quot;+k)?.classList.toggle(&quot;open&quot;)}function toggleSendItem(id){$(&quot;send_&quot;+id)?.classList.toggle(&quot;open&quot;)}function selectDay(k,c){document.querySelectorAll(`input[data-day=&quot;${k}&quot;]`).forEach(x=&gt;x.checked=c)}
 async function copySelectedItems(){const ids=Array.from(document.querySelectorAll(&quot;.send-check:checked&quot;)).map(x=&gt;x.value);if(!ids.length)return alert(&quot;복사할 항목을 체크해주세요.&quot;);const items=getItems().filter(x=&gt;ids.includes(x.id));if(await copyToClipboard(items.map((x,i)=&gt;formatKakaoNumbered(x,i+1)).join(&quot;\n\n--------------------\n\n&quot;)))alert(`${items.length}개 항목이 복사되었습니다.`)}
 function selectTodayAndCopy(){selectDay(todayKey(),true);copySelectedItems()}
-function renderSendList(items){const box=$(&quot;copybox&quot;);if(!items.length){box.innerHTML=&#x27;&lt;div style=&quot;color:#cbd5e1&quot;&gt;저장된 항목이 없습니다.&lt;/div&gt;&#x27;;return}const g={};items.forEach(x=&gt;(g[dateKey(x.createdAt)]||=[]).push(x));box.innerHTML=Object.keys(g).sort((a,b)=&gt;b.localeCompare(a)).map((k,i)=&gt;`&lt;div class=&quot;day-section ${i===0?&#x27;open&#x27;:&#x27;&#x27;}&quot; id=&quot;day_${k}&quot;&gt;&lt;div class=&quot;day-head&quot; onclick=&quot;toggleDay(&#x27;${k}&#x27;)&quot;&gt;&lt;div&gt;&lt;span class=&quot;day-title&quot;&gt;${dateLabel(k)}&lt;/span&gt; ${k===todayKey()?&#x27;&lt;span class=&quot;badge ok&quot;&gt;오늘&lt;/span&gt;&#x27;:&#x27;&#x27;}&lt;br&gt;&lt;span class=&quot;muted&quot; style=&quot;color:#cbd5e1&quot;&gt;${g[k].length}건 / 최근순&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;badge&quot;&gt;열기/닫기&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;day-body&quot;&gt;&lt;div class=&quot;select-all-row&quot;&gt;&lt;button class=&quot;smallbtn secondary&quot; onclick=&quot;event.stopPropagation();selectDay(&#x27;${k}&#x27;,true)&quot;&gt;이 날짜 전체선택&lt;/button&gt;&lt;button class=&quot;smallbtn ghost&quot; onclick=&quot;event.stopPropagation();selectDay(&#x27;${k}&#x27;,false)&quot;&gt;선택해제&lt;/button&gt;${k===todayKey()?`&lt;button class=&quot;smallbtn green&quot; onclick=&quot;event.stopPropagation();selectDay(&#x27;${k}&#x27;,true);copySelectedItems()&quot;&gt;오늘 전체복사&lt;/button&gt;`:&quot;&quot;}&lt;/div&gt;${g[k].map(x=&gt;`&lt;div class=&quot;send-item&quot; id=&quot;send_${x.id}&quot;&gt;&lt;label&gt;&lt;input class=&quot;send-check&quot; data-day=&quot;${k}&quot; type=&quot;checkbox&quot; value=&quot;${x.id}&quot;&gt; &lt;span class=&quot;send-item-title&quot;&gt;${esc(x.outputPosition)} / ${esc(x.type)} / ${esc(x.orig)}&lt;/span&gt;&lt;/label&gt;&lt;div class=&quot;send-item-meta&quot;&gt;${esc(x.createdDisplay)} · ${esc(x.worker)} · ${esc(x.company)} · ${esc(x.status)}&lt;/div&gt;&lt;button class=&quot;smallbtn ghost&quot; onclick=&quot;toggleSendItem(&#x27;${x.id}&#x27;)&quot;&gt;내용보기&lt;/button&gt;&lt;div class=&quot;send-preview&quot;&gt;${esc(formatKakao(x))}&lt;/div&gt;&lt;/div&gt;`).join(&quot;&quot;)}&lt;/div&gt;&lt;/div&gt;`).join(&quot;&quot;)}
+function renderSendList(items){const box=$(&quot;copybox&quot;);if(!items.length){box.innerHTML=&#x27;&lt;div style=&quot;color:#cbd5e1&quot;&gt;저장된 항목이 없습니다.&lt;/div&gt;&#x27;;return}const g={};items.forEach(x=&gt;(g[dateKey(x.createdAt)]||=[]).push(x));box.innerHTML=Object.keys(g).sort((a,b)=&gt;b.localeCompare(a)).map((k,i)=&gt;`&lt;div class=&quot;day-section ${i===0?&#x27;open&#x27;:&#x27;&#x27;}&quot; id=&quot;day_${k}&quot;&gt;&lt;div class=&quot;day-head&quot; onclick=&quot;toggleDay(&#x27;${k}&#x27;)&quot;&gt;&lt;div&gt;&lt;span class=&quot;day-title&quot;&gt;${dateLabel(k)}&lt;/span&gt; ${k===todayKey()?&#x27;&lt;span class=&quot;badge ok&quot;&gt;오늘&lt;/span&gt;&#x27;:&#x27;&#x27;}&lt;br&gt;&lt;span class=&quot;muted&quot; style=&quot;color:#cbd5e1&quot;&gt;${g[k].length}건 / 최근순&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;badge&quot;&gt;열기/닫기&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;day-body&quot;&gt;&lt;div class=&quot;select-all-row&quot;&gt;&lt;button class=&quot;smallbtn secondary&quot; onclick=&quot;event.stopPropagation();selectDay(&#x27;${k}&#x27;,true)&quot;&gt;이 날짜 전체선택&lt;/button&gt;&lt;button class=&quot;smallbtn ghost&quot; onclick=&quot;event.stopPropagation();selectDay(&#x27;${k}&#x27;,false)&quot;&gt;선택해제&lt;/button&gt;${k===todayKey()?`&lt;button class=&quot;smallbtn green&quot; onclick=&quot;event.stopPropagation();selectDay(&#x27;${k}&#x27;,true);copySelectedItems()&quot;&gt;오늘 전체복사&lt;/button&gt;`:&quot;&quot;}&lt;/div&gt;${g[k].map(x=&gt;`&lt;div class=&quot;send-item&quot; id=&quot;send_${x.id}&quot;&gt;&lt;div class=&quot;send-top&quot;&gt;&lt;input class=&quot;send-check&quot; data-day=&quot;${k}&quot; type=&quot;checkbox&quot; value=&quot;${x.id}&quot; aria-label=&quot;항목 선택&quot;&gt;&lt;div class=&quot;send-content&quot;&gt;&lt;div class=&quot;send-item-title&quot;&gt;${esc(x.outputPosition)} / ${esc(x.type)} / ${esc(x.orig)}&lt;/div&gt;&lt;div class=&quot;send-item-meta&quot;&gt;${esc(x.createdDisplay)} · ${esc(x.worker)} · ${esc(x.company)} · ${esc(x.status)}&lt;/div&gt;&lt;/div&gt;&lt;button class=&quot;send-delete&quot; onclick=&quot;deleteItem(&#x27;${x.id}&#x27;)&quot;&gt;삭제&lt;/button&gt;&lt;/div&gt;&lt;button class=&quot;smallbtn ghost&quot; onclick=&quot;toggleSendItem(&#x27;${x.id}&#x27;)&quot;&gt;내용보기&lt;/button&gt;&lt;div class=&quot;send-preview&quot;&gt;${esc(formatKakao(x))}&lt;/div&gt;&lt;/div&gt;`).join(&quot;&quot;)}&lt;/div&gt;&lt;/div&gt;`).join(&quot;&quot;)}
 function completedPointKeys(items){const s=new Set();items.forEach(x=&gt;{if(x.continuedDone||(!x.partialDone&amp;&amp;!x.continuedDone))s.add(x.pointKey)});return s}function openPartialItems(items){const done=completedPointKeys(items);return items.filter(x=&gt;x.partialDone&amp;&amp;!done.has(x.pointKey))}function photoMissingItems(items){return items.filter(x=&gt;x.photo!==&quot;O&quot;)}function sameDayISO(i){return dateKey(i)===todayKey()}
 function statusBadge(x){if(x.status===&quot;이어서완료&quot;)return&#x27;&lt;span class=&quot;badge ok&quot;&gt;이어서완료&lt;/span&gt;&#x27;;if(x.status===&quot;중간완료&quot;)return&#x27;&lt;span class=&quot;badge warn&quot;&gt;중간완료&lt;/span&gt;&#x27;;return&#x27;&lt;span class=&quot;badge ok&quot;&gt;완료&lt;/span&gt;&#x27;}
 function renderSummary(items){$(&quot;statCnt&quot;).textContent=items.length;$(&quot;statComplete&quot;).textContent=completedPointKeys(items).size;$(&quot;statOpenPartial&quot;).textContent=openPartialItems(items).length;$(&quot;statPhotoMissing&quot;).textContent=photoMissingItems(items).length;$(&quot;statModule&quot;).textContent=items.filter(x=&gt;x.moduleTop).length;$(&quot;statEdited&quot;).textContent=items.filter(x=&gt;x.updatedAt&amp;&amp;sameDayISO(x.updatedAt)).length}
 function issueRows(rows){return rows.length?rows.map(x=&gt;`&lt;tr&gt;&lt;td&gt;${esc(x.createdDisplay)}&lt;/td&gt;&lt;td&gt;${statusBadge(x)} ${x.photo!==&quot;O&quot;?&#x27;&lt;span class=&quot;badge bad&quot;&gt;사진누락&lt;/span&gt;&#x27;:&#x27;&#x27;}&lt;/td&gt;&lt;td&gt;${esc(x.outputPosition)}&lt;/td&gt;&lt;td&gt;${esc(x.worker)}&lt;/td&gt;&lt;td&gt;${esc(x.type)}&lt;/td&gt;&lt;td&gt;${esc(x.orig)}&lt;/td&gt;&lt;td&gt;${esc(x.company)}&lt;/td&gt;&lt;td&gt;${esc(x.memo)}&lt;/td&gt;&lt;td&gt;&lt;button class=&quot;smallbtn secondary&quot; onclick=&quot;openQuickEdit(&#x27;${x.id}&#x27;)&quot;&gt;수정&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;`).join(&quot;&quot;):`&lt;tr&gt;&lt;td colspan=&quot;9&quot; class=&quot;muted&quot;&gt;관리 대상이 없습니다.&lt;/td&gt;&lt;/tr&gt;`}
 function setIssueTab(t){issueTab=t;$(&quot;tabOpen&quot;).classList.toggle(&quot;active&quot;,t===&quot;open&quot;);$(&quot;tabPhoto&quot;).classList.toggle(&quot;active&quot;,t===&quot;photo&quot;);renderIssues(getItems())}function renderIssues(items){$(&quot;issueBody&quot;).innerHTML=issueRows(issueTab===&quot;open&quot;?openPartialItems(items):photoMissingItems(items))}
-function renderRecords(items){$(&quot;tbody&quot;).innerHTML=items.map(x=&gt;`&lt;tr&gt;&lt;td&gt;${esc(x.createdDisplay)}&lt;/td&gt;&lt;td&gt;${statusBadge(x)} ${x.photo!==&quot;O&quot;?&#x27;&lt;span class=&quot;badge bad&quot;&gt;사진누락&lt;/span&gt;&#x27;:&#x27;&#x27;}&lt;/td&gt;&lt;td&gt;${esc(x.outputPosition)}&lt;/td&gt;&lt;td&gt;${esc(x.worker)}&lt;/td&gt;&lt;td&gt;${esc(x.type)}&lt;/td&gt;&lt;td&gt;${esc(x.material||&quot;&quot;)}&lt;/td&gt;&lt;td&gt;${esc(x.section)}&lt;/td&gt;&lt;td&gt;${esc(x.insulated)}&lt;/td&gt;&lt;td&gt;${esc(x.orig)}&lt;/td&gt;&lt;td&gt;${esc(x.hole)}&lt;/td&gt;&lt;td&gt;${esc(x.finish)}&lt;/td&gt;&lt;td&gt;${esc(x.company)}&lt;/td&gt;&lt;td&gt;${esc(x.photo)}&lt;/td&gt;&lt;td&gt;${esc(x.memo)}&lt;/td&gt;&lt;td&gt;&lt;button class=&quot;smallbtn secondary&quot; onclick=&quot;openQuickEdit(&#x27;${x.id}&#x27;)&quot;&gt;수정&lt;/button&gt; &lt;button class=&quot;smallbtn ghost&quot; onclick=&quot;showHistory(&#x27;${x.id}&#x27;)&quot;&gt;이력 ${x.editCount||0}&lt;/button&gt; &lt;button class=&quot;smallbtn danger&quot; onclick=&quot;deleteItem(&#x27;${x.id}&#x27;)&quot;&gt;삭제&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;`).join(&quot;&quot;)}
+function refreshWorkerFilter(items){const select=$(&quot;workerFilter&quot;);if(!select)return;const selected=select.value;const names=[...new Set(items.map(x=&gt;x.worker).filter(Boolean))].sort((a,b)=&gt;a.localeCompare(b,&quot;ko&quot;));select.innerHTML=&#x27;&lt;option value=&quot;&quot;&gt;전체 작업자&lt;/option&gt;&#x27;+names.map(n=&gt;`&lt;option value=&quot;${esc(n)}&quot;&gt;${esc(n)}&lt;/option&gt;`).join(&quot;&quot;);if(names.includes(selected))select.value=selected}
+function clearRecordFilters(){if($(&quot;workerFilter&quot;))$(&quot;workerFilter&quot;).value=&quot;&quot;;if($(&quot;dateFilter&quot;))$(&quot;dateFilter&quot;).value=&quot;&quot;;renderRecords(getItems())}
+function renderRecords(items){refreshWorkerFilter(items);const worker=val(&quot;workerFilter&quot;),day=val(&quot;dateFilter&quot;);const rows=items.filter(x=&gt;(!worker||x.worker===worker)&amp;&amp;(!day||dateKey(x.createdAt)===day));$(&quot;recordsGrid&quot;).innerHTML=rows.length?rows.map(x=&gt;`&lt;article class=&quot;record-card&quot;&gt;&lt;div class=&quot;record-head&quot;&gt;&lt;div&gt;&lt;div class=&quot;record-worker&quot;&gt;${esc(x.worker||&quot;작성자 미입력&quot;)}&lt;/div&gt;&lt;div class=&quot;muted&quot;&gt;${esc(x.createdDisplay)}&lt;/div&gt;&lt;/div&gt;&lt;div&gt;${statusBadge(x)} ${x.photo!==&quot;O&quot;?&#x27;&lt;span class=&quot;badge bad&quot;&gt;사진누락&lt;/span&gt;&#x27;:&#x27;&#x27;}&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;record-position&quot;&gt;${esc(x.outputPosition)}&lt;/div&gt;${x.sourceNote?`&lt;div class=&quot;note-source&quot;&gt;주석 원문: ${esc(x.sourceNote)}&lt;/div&gt;`:&quot;&quot;}&lt;div class=&quot;record-meta&quot;&gt;${esc(x.type)} ${x.material?&#x27;· &#x27;+esc(x.material):&#x27;&#x27;} · ${esc(x.section)} · ${esc(x.insulated)}&lt;br&gt;원 ${esc(x.orig)} / 타공 ${esc(x.hole)} / 마감 ${esc(x.finish)}&lt;br&gt;${esc(x.company)} · 사진 ${esc(x.photo)} · ${esc(x.memo)}&lt;/div&gt;&lt;div class=&quot;record-actions&quot;&gt;&lt;button class=&quot;smallbtn secondary&quot; onclick=&quot;openQuickEdit(&#x27;${x.id}&#x27;)&quot;&gt;문구 수정&lt;/button&gt;&lt;button class=&quot;smallbtn ghost&quot; onclick=&quot;loadToForm(&#x27;${x.id}&#x27;)&quot;&gt;입력 수정&lt;/button&gt;&lt;button class=&quot;smallbtn ghost&quot; onclick=&quot;showHistory(&#x27;${x.id}&#x27;)&quot;&gt;이력 ${x.editCount||0}&lt;/button&gt;&lt;button class=&quot;smallbtn danger&quot; onclick=&quot;deleteItem(&#x27;${x.id}&#x27;)&quot;&gt;삭제&lt;/button&gt;&lt;/div&gt;&lt;/article&gt;`).join(&quot;&quot;):&#x27;&lt;div class=&quot;muted&quot;&gt;조건에 맞는 기록이 없습니다.&lt;/div&gt;&#x27;}
 function showHistory(id){const it=getItems().find(x=&gt;x.id===id),h=it?.history||[];$(&quot;historyContent&quot;).innerHTML=h.length?h.map((v,i)=&gt;`&lt;div class=&quot;history-item&quot;&gt;&lt;b&gt;${i+1}차 수정&lt;/b&gt; / ${esc(v.at)} / ${esc(v.by)}&lt;div class=&quot;diff&quot;&gt;${v.diffs.map(d=&gt;`- ${esc(d.label)}: ${esc(d.before)} → ${esc(d.after)}`).join(&quot;&lt;br&gt;&quot;)}&lt;/div&gt;&lt;/div&gt;`).join(&quot;&quot;):&#x27;&lt;p class=&quot;muted&quot;&gt;수정이력이 없습니다.&lt;/p&gt;&#x27;;$(&quot;modal&quot;).classList.add(&quot;open&quot;)}function closeHistory(){$(&quot;modal&quot;).classList.remove(&quot;open&quot;)}
-function downloadCSV(){const items=getItems();const h=[&quot;날짜&quot;,&quot;상태&quot;,&quot;위치&quot;,&quot;작성자&quot;,&quot;종류&quot;,&quot;재질&quot;,&quot;구분&quot;,&quot;보온&quot;,&quot;원사이즈&quot;,&quot;타공&quot;,&quot;마감&quot;,&quot;업체&quot;,&quot;사진&quot;,&quot;특이사항&quot;];const r=items.map(x=&gt;[x.createdDisplay,x.status,x.outputPosition,x.worker,x.type,x.material||&quot;&quot;,x.section,x.insulated,x.orig,x.hole,x.finish,x.company,x.photo,x.memo]);const csv=&quot;\uFEFF&quot;+[h,...r].map(row=&gt;row.map(v=&gt;`&quot;${String(v??&quot;&quot;).replaceAll(&#x27;&quot;&#x27;,&#x27;&quot;&quot;&#x27;)}&quot;`).join(&quot;,&quot;)).join(&quot;\n&quot;);const b=new Blob([csv],{type:&quot;text/csv;charset=utf-8&quot;}),a=document.createElement(&quot;a&quot;);a.href=URL.createObjectURL(b);a.download=&quot;SUP_방화마감_STEP입력_v18.csv&quot;;a.click()}
+function downloadCSV(){const items=getItems();const h=[&quot;날짜&quot;,&quot;상태&quot;,&quot;위치&quot;,&quot;작성자&quot;,&quot;현장주석&quot;,&quot;종류&quot;,&quot;재질&quot;,&quot;구분&quot;,&quot;보온&quot;,&quot;원사이즈&quot;,&quot;타공&quot;,&quot;마감&quot;,&quot;업체&quot;,&quot;사진&quot;,&quot;특이사항&quot;];const r=items.map(x=&gt;[x.createdDisplay,x.status,x.outputPosition,x.worker,x.sourceNote||&quot;&quot;,x.type,x.material||&quot;&quot;,x.section,x.insulated,x.orig,x.hole,x.finish,x.company,x.photo,x.memo]);const csv=&quot;\uFEFF&quot;+[h,...r].map(row=&gt;row.map(v=&gt;`&quot;${String(v??&quot;&quot;).replaceAll(&#x27;&quot;&#x27;,&#x27;&quot;&quot;&#x27;)}&quot;`).join(&quot;,&quot;)).join(&quot;\n&quot;);const b=new Blob([csv],{type:&quot;text/csv;charset=utf-8&quot;}),a=document.createElement(&quot;a&quot;);a.href=URL.createObjectURL(b);a.download=&quot;SUP_방화마감_STEP입력_v18.csv&quot;;a.click()}
 function render(){const items=getItems();$(&quot;countBadge&quot;).textContent=`${items.length}건 저장`;renderSendList(items);renderSummary(items);renderIssues(items);renderRecords(items);updatePreview()}
-[&quot;worker&quot;,&quot;loc&quot;,&quot;orig&quot;,&quot;holeW&quot;,&quot;holeH&quot;,&quot;finishW&quot;,&quot;finishH&quot;,&quot;boardExtra&quot;,&quot;uploader&quot;,&quot;memo&quot;].forEach(id=&gt;$(id).addEventListener(&quot;input&quot;,()=&gt;{if(id===&quot;loc&quot;)syncQuickLocFromManual();updatePreview()}));
-applySavedWorkerName();syncFloorDisplay();renderAxisButtons();setDS(false);setModule(&quot;&quot;);$(&quot;cert&quot;).value=&quot;O&quot;;$(&quot;photo&quot;).value=&quot;O&quot;;renderChoices();updateModeBanner();renderStepper();render();
+[&quot;worker&quot;,&quot;loc&quot;,&quot;orig&quot;,&quot;hole&quot;,&quot;finish&quot;,&quot;boardExtra&quot;,&quot;uploader&quot;,&quot;memo&quot;].forEach(id=&gt;$(id).addEventListener(&quot;input&quot;,()=&gt;{if(id===&quot;loc&quot;)syncQuickLocFromManual();updatePreview()}));
+[[&quot;worker&quot;,&quot;loc&quot;],[&quot;loc&quot;,&quot;dsCheck&quot;],[&quot;orig&quot;,&quot;hole&quot;],[&quot;hole&quot;,&quot;finish&quot;],[&quot;finish&quot;,&quot;boardExtra&quot;],[&quot;uploader&quot;,&quot;statusDoneBtn&quot;]].forEach(([from,to])=&gt;$(from)?.addEventListener(&quot;keydown&quot;,e=&gt;{if(e.key===&quot;Enter&quot;){e.preventDefault();scrollToField(to,true)}}));
+const sectionObserver=new IntersectionObserver(entries=&gt;{const visible=entries.filter(x=&gt;x.isIntersecting).sort((a,b)=&gt;b.intersectionRatio-a.intersectionRatio)[0];if(visible){currentStep=Number(visible.target.dataset.step);renderStepper()}},{rootMargin:&quot;-25% 0px -55% 0px&quot;,threshold:[0,.25,.5]});document.querySelectorAll(&quot;.step-panel&quot;).forEach(p=&gt;sectionObserver.observe(p));
+applySavedWorkerName();syncFloorDisplay();renderAxisButtons();setDS(false,false);setModule(&quot;&quot;,false);$(&quot;section&quot;).value=&quot;벽체&quot;;$(&quot;cert&quot;).value=&quot;O&quot;;$(&quot;photo&quot;).value=&quot;O&quot;;renderChoices();updateModeBanner();renderStepper();render();
 &lt;/script&gt;
 &lt;/body&gt;&lt;/html&gt;
 "></iframe>
     </div>
   </div>
 </div>
-</div>
-
-<div class="rightRail" id="rightRail">
-  <button class="railBtn active" onclick="setMajor('form')">시공<br>양식</button>
-  <button class="railBtn" onclick="setMajor('work')">작업</button>
-  <button class="railBtn" onclick="setMajor('order')">자재<br>신청</button>
-  <button class="railBtn exit" onclick="exitFormMode()">나가기</button>
 </div>
 
 <script>
@@ -950,19 +1053,26 @@ function setMajor(m){
 function exitFormMode(){
   setMajor('work');
 }
-function tab(t){
+function scrollWorkSection(id){
+  if(state.major!=='work') setMajor('work');
+  tab('workInput', true);
+  const el=document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function tab(t,noTop){
   state.tab=t;
   ['workInput','workMethod','workMaterial','orderCert','orderEtc','formSystem'].forEach(x=>{
     document.getElementById('panel-'+x).classList.toggle('active',x===t);
     let b=document.getElementById('tab'+x[0].toUpperCase()+x.slice(1));
     if(b)b.classList.toggle('active',x===t);
   });
-  window.scrollTo({top:0,behavior:'smooth'});
+  if(!noTop) window.scrollTo({top:0,behavior:'smooth'});
 }
 function active(ids,id){ids.forEach(x=>document.getElementById(x).classList.toggle('active',x===id))}
 function jacketLabel(j){return{both:'보드+자켓',board:'보드만',jacket:'자켓만',none:'보드/자켓 제외'}[j]||j} function partLabel(p){return p==='metal_ins'?'금속보온':p==='metal_unins'?'금속비보온':'비금속'}
 function silicone(s){return `<span class="silicone ${/흰색|AG119/.test(s)?'white':'gray'}">${s}</span>`}
 function pipeCert(mat,ins,a){if(mat==='nonmetal'){if(a<=100)return{cert:'FS-NP25-1117-12',basis:'비금속 단발 0~100A',fire:'보드+자켓',silicone:'AG119 흰색',thick:0,length:0};if(a<=200)return{cert:'FS-NP25-0131-3',basis:'비금속 단발 101~200A',fire:'보드+자켓',silicone:'AG1119 회색',thick:0,length:0};if(a<=250)return{cert:'FS-NP25-1117-13',basis:'비금속 단발 201~250A',fire:'보드+자켓',silicone:'AG119 흰색',thick:0,length:0};return{cert:'FS-NP25-0424-2',basis:'비금속 단발 251A 이상',fire:'보드+자켓+13T 400mm',silicone:'AG119 흰색',thick:13,length:400}} if(ins==='ins'){if(a<=150)return{cert:'FS-MP25-0519-7',basis:'금속 보온 단발 0~150A',fire:'25T 1200mm',silicone:'AG119 흰색',thick:25,length:1200};return{cert:'FS-MP25-0121-21',basis:'금속 보온 단발 151A 이상',fire:'38T 2000mm',silicone:'AG1119 회색',thick:38,length:2000}} if(a<=100)return{cert:'FS-MP25-0121-18',basis:'금속 비보온 단발 0~100A',fire:'25T 600mm',silicone:'AG1119 회색',thick:25,length:600}; if(a<=150)return{cert:'FS-MP25-0121-19',basis:'금속 비보온 단발 101~150A',fire:'25T 1000mm',silicone:'AG1119 회색',thick:25,length:1000};return{cert:'FS-MP25-0121-20',basis:'금속 비보온 단발 151A 이상',fire:'25T+25T 1000mm',silicone:'AG1119 회색',thick:25,length:1000,double:true}}
+function coatingDuctCert(a){return{cert:'FS-MP25-0519-8',basis:'코팅덕트/원형덕트 금속관 400A 이하 벽체 NI 우선적용',fire:'세라믹섬유블랭킷 25T+25T 1000mm',silicone:'실리콘 실란트 3mm 이상',thick:25,length:1000,double:true,coating:true}}
 function multiFire(a){if(a<=40)return{fire:'25T 1000mm',thick:25,length:1000,basis:'금속 다발 0~40A'};if(a<=150)return{fire:'25T 2000mm',thick:25,length:2000,basis:'금속 다발 41~150A'};if(a<=250)return{fire:'38T 2400mm',thick:38,length:2400,basis:'금속 다발 151~250A'};return{fire:'38T 3200mm+400mm',thick:38,length:3600,basis:'금속 다발 251A 이상'}}
 function ductCert(damper,ins){if(damper==='yes')return ins==='ins'?{cert:'FS-MP25-0917-2',basis:'사각덕트 댐퍼유 보온'}:{cert:'FS-MP25-0905-4',basis:'사각덕트 댐퍼유 비보온'};return{cert:'FS-MP25-0917-1',basis:'사각덕트 댐퍼무 보온/비보온'}}
 function setMode(v){state.mode=v;active(['modePipe','modeDuct'],v==='pipe'?'modePipe':'modeDuct');pipeForm.classList.toggle('hidden',v!=='pipe');ductForm.classList.toggle('hidden',v!=='duct')}
@@ -975,14 +1085,23 @@ function addPart(){state.parts.push({type:state.part,a:+mSize.value,q:+mQty.valu
 function renderParts(){partList.innerHTML=state.parts.map((p,i)=>`<div class="row compact"><div><b>${partLabel(p.type)} ${p.a}A ${p.q}EA</b><div class="meta">${p.type==='nonmetal'?jacketLabel(p.jacket):''}</div></div><button class="del" onclick="state.parts.splice(${i},1);renderParts()">삭제</button></div>`).join('')}
 function line(o){if(o.kind==='pipe_single')return `${o.mat==='nonmetal'?'비금속':('금속'+(o.ins==='ins'?'보온':'비보온'))}단발 ${o.a}A ${o.q}EA${o.mat==='nonmetal'?' · '+jacketLabel(o.jacket):''}`; if(o.kind==='pipe_multi')return `다발배관 ${o.parts.reduce((s,p)=>s+p.q,0)}EA 구성`; if(o.kind==='duct_rect')return `사각덕트 ${o.w}×${o.h} ${o.q}EA`; return `코팅덕트 ${o.a}A ${o.q}EA`}
 function certs(o){return o.certs||[o.c.cert]}
-function currentManual(){if(state.mode==='pipe'){if(state.pipeMode==='single'){const a=+size.value,q=+qty.value||1,c=pipeCert(state.mat,state.ins,a);return{date:today(),selected:true,kind:'pipe_single',mat:state.mat,ins:state.mat==='nonmetal'?'무관':state.ins,a,q,jacket:state.mat==='nonmetal'?state.jacket:null,c,certs:[c.cert]}} const parts=state.parts.slice();const hasM=parts.some(p=>p.type!=='nonmetal'),hasN=parts.some(p=>p.type==='nonmetal');let cs=[];if(hasM)cs.push('FS-MP25-0917-3');if(hasN)cs.push('FS-NP25-0424-3');return{date:today(),selected:true,kind:'pipe_multi',parts,hasM,hasN,certs:cs}} if(state.duct==='rect'){let c=ductCert(state.damper,state.ductIns);return{date:today(),selected:true,kind:'duct_rect',w:+dw.value,h:+dh.value,q:+dq.value||1,damper:state.damper,ins:state.ductIns,c,certs:[c.cert]}} let a=+coatA.value,c=pipeCert('metal','unins',a);return{date:today(),selected:true,kind:'duct_coating',a,q:+coatQ.value||1,c,certs:[c.cert]}}
-function addManual(){let o=currentManual();if(o.kind==='pipe_multi'&&!o.parts.length){alert('다발 안에 배관을 추가하세요.');return}state.orders.unshift(o);renderAll();tab('workMethod')}
+function currentManual(){if(state.mode==='pipe'){if(state.pipeMode==='single'){const a=+size.value,q=+qty.value||1,c=pipeCert(state.mat,state.ins,a);return{date:today(),selected:true,kind:'pipe_single',mat:state.mat,ins:state.mat==='nonmetal'?'무관':state.ins,a,q,jacket:state.mat==='nonmetal'?state.jacket:null,c,certs:[c.cert]}} const parts=state.parts.slice();const hasM=parts.some(p=>p.type!=='nonmetal'),hasN=parts.some(p=>p.type==='nonmetal');let cs=[];if(hasM)cs.push('FS-MP25-0917-3');if(hasN)cs.push('FS-NP25-0424-3');return{date:today(),selected:true,kind:'pipe_multi',parts,hasM,hasN,certs:cs}} if(state.duct==='rect'){let c=ductCert(state.damper,state.ductIns);return{date:today(),selected:true,kind:'duct_rect',w:+dw.value,h:+dh.value,q:+dq.value||1,damper:state.damper,ins:state.ductIns,c,certs:[c.cert]}} let a=+coatA.value,c=coatingDuctCert(a);return{date:today(),selected:true,kind:'duct_coating',a,q:+coatQ.value||1,c,certs:[c.cert]}}
+function addManual(){let o=currentManual();if(o.kind==='pipe_multi'&&!o.parts.length){alert('다발 안에 배관을 추가하세요.');return}state.orders.unshift(o);renderAll();document.getElementById('workListScroll')?.scrollIntoView({behavior:'smooth',block:'start'})}
 function parseQty(s){let m=s.match(/(\d+)\s*(EA|ea|개)\s*$/);return m?+m[1]:1}
 function jacketFrom(s){if(/자켓\s*만|자켓만/.test(s))return'jacket';if(/보드\s*만|보드만/.test(s))return'board';if(/보드|자켓/.test(s))return'both';return'both'}
 function pairs(s){
-  // V9.2: 150A / 165A / 400A / 150A*2EA / 150A 2개 / 150A:2EA / 150A(2EA) 안정 인식
+  // V10.3.2: 다발 입력에서 "금속보온다발 150A 50A 40A"는 150개가 아니라 3개 배관(150A,50A,40A)으로 인식
   let text=(' '+s+' ').replace(/,/g,' ').replace(/[：:]/g,' ').replace(/[()]/g,' ').replace(/\s+/g,' ');
   let arr=[];
+  let isBundle=/다발|복합/.test(text);
+
+  // 다발/복합 + A가 여러 개면 왼쪽부터 전부 사이즈 목록으로 우선 처리
+  // 예: "금속보온다발 150A 50A 40A" => [{150,1},{50,1},{40,1}]
+  const aSizes=[...text.matchAll(/(\d{2,4})\s*[Aa]\b/g)].map(m=>+m[1]).filter(a=>a>=15);
+  if(isBundle && aSizes.length>=2){
+    return aSizes.map(a=>({a,q:1}));
+  }
+
   // size + qty with explicit unit
   const reUnit=/(\d{2,4})\s*[Aa]\s*(?:[*xX×\-]?\s*)?(\d+)\s*(EA|ea|Ea|개|개소|단면)\b/g;
   let m;
@@ -1013,6 +1132,12 @@ function pairs(s){
       return ' ';
     });
   }
+  // 다발인데 A 없이 숫자가 여러 개면 전부 사이즈 목록으로 처리
+  // 예: "금속보온다발 150 50 40" => 3개 배관
+  if(!arr.length && isBundle){
+    let ns=[...text.matchAll(/(\d{2,4})(?=\s|$)/g)].map(m=>+m[1]).filter(n=>n>=15);
+    if(ns.length>=2) return ns.map(a=>({a,q:1}));
+  }
   // 그래도 없으면 숫자 하나를 사이즈로
   if(!arr.length){
     let ns=[...text.matchAll(/(\d{2,4})(?=\s|$)/g)].map(m=>+m[1]).filter(n=>n>=15);
@@ -1021,10 +1146,37 @@ function pairs(s){
   }
   return arr;
 }
-function parseCalcLine(s){s=s.replace(/중공보온/g,'보온').trim();let q=parseQty(s);let rect=s.match(/(\d{2,4})\s*[xX*＊]\s*(\d{2,4})/);if(rect&&/덕트/.test(s)&&!/코팅|원형/.test(s)){let ins=/보온/.test(s)&&!/비보온/.test(s)?'ins':'unins',damper=/댐퍼무|댐퍼없|댐퍼 無|댐퍼X/i.test(s)?'no':'yes',c=ductCert(damper,ins);return{date:today(),selected:true,kind:'duct_rect',w:+rect[1],h:+rect[2],q,damper,ins,c,certs:[c.cert]}} if(/코팅|원형/.test(s)&&/덕트/.test(s)){let p=pairs(s)[0];if(!p)return null;let c=pipeCert('metal','unins',p.a);return{date:today(),selected:true,kind:'duct_coating',a:p.a,q:p.q,c,certs:[c.cert]}} let ps=pairs(s);if(!ps.length)return null;let non=/비금속|PVC|PE|폐수/.test(s),multi=/다발|복합/.test(s);if(multi){let type=non?'nonmetal':(/비보온/.test(s)?'metal_unins':(/보온/.test(s)?'metal_ins':'metal_unins'));let parts=ps.map(p=>({type,a:p.a,q:p.q,jacket:type==='nonmetal'?jacketFrom(s):null}));let hasM=parts.some(p=>p.type!=='nonmetal'),hasN=parts.some(p=>p.type==='nonmetal'),cs=[];if(hasM)cs.push('FS-MP25-0917-3');if(hasN)cs.push('FS-NP25-0424-3');return{date:today(),selected:true,kind:'pipe_multi',parts,hasM,hasN,certs:cs}} let p=ps[0],mat=non?'nonmetal':'metal',ins=mat==='nonmetal'?'무관':(/비보온/.test(s)?'unins':(/보온/.test(s)?'ins':'ins')),c=pipeCert(mat,ins,p.a);return{date:today(),selected:true,kind:'pipe_single',mat,ins,a:p.a,q:p.q,jacket:mat==='nonmetal'?jacketFrom(s):null,c,certs:[c.cert]}}
-function renderCalcAnalyze(){let lines=rawCalc.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);calcAnalyze.innerHTML=lines.map(l=>{let p=parseCalcLine(l);return p?`<div class="row compact"><div><span class="badge green">✓</span> ${line(p)}<div class="meta">${certs(p).join(' + ')}</div></div></div>`:`<div class="meta">○ 인식불가 · ${l}</div>`}).join('')}
+function parseCalcLine(s){s=s.replace(/중공보온/g,'보온').trim();let q=parseQty(s);let rect=s.match(/(\d{2,4})\s*[xX*＊]\s*(\d{2,4})/);if(rect&&/덕트/.test(s)&&!/코팅|원형/.test(s)){let ins=/보온/.test(s)&&!/비보온/.test(s)?'ins':'unins',damper=/댐퍼무|댐퍼없|댐퍼 無|댐퍼X/i.test(s)?'no':'yes',c=ductCert(damper,ins);return{date:today(),selected:true,kind:'duct_rect',w:+rect[1],h:+rect[2],q,damper,ins,c,certs:[c.cert]}} if(/코팅|원형/.test(s)&&/덕트/.test(s)){let p=pairs(s)[0];if(!p)return null;let c=coatingDuctCert(p.a);return{date:today(),selected:true,kind:'duct_coating',a:p.a,q:p.q,c,certs:[c.cert]}} let ps=pairs(s);if(!ps.length)return null;let non=/비금속|PVC|PE|폐수/.test(s),multi=/다발|복합/.test(s);if(multi){let type=non?'nonmetal':(/비보온/.test(s)?'metal_unins':(/보온/.test(s)?'metal_ins':'metal_unins'));let parts=ps.map(p=>({type,a:p.a,q:p.q,jacket:type==='nonmetal'?jacketFrom(s):null}));let hasM=parts.some(p=>p.type!=='nonmetal'),hasN=parts.some(p=>p.type==='nonmetal'),cs=[];if(hasM)cs.push('FS-MP25-0917-3');if(hasN)cs.push('FS-NP25-0424-3');return{date:today(),selected:true,kind:'pipe_multi',parts,hasM,hasN,certs:cs}} let p=ps[0],mat=non?'nonmetal':'metal',ins=mat==='nonmetal'?'무관':(/비보온/.test(s)?'unins':(/보온/.test(s)?'ins':'ins')),c=pipeCert(mat,ins,p.a);return{date:today(),selected:true,kind:'pipe_single',mat,ins,a:p.a,q:p.q,jacket:mat==='nonmetal'?jacketFrom(s):null,c,certs:[c.cert]}}
+function getRawCalcParsed(){return rawCalc.value.split(/\r?\n+/).map(x=>x.trim()).filter(Boolean).map(l=>({raw:l,obj:parseCalcLine(l)}))}
+function renderWorkLivePreview(){
+  const parsed=getRawCalcParsed().filter(x=>x.obj).map(x=>x.obj);
+  if(!document.getElementById('liveMethodPreview')||!document.getElementById('liveMaterialPreview')) return;
+  if(!parsed.length){
+    liveMethodPreview.innerHTML='<div class="small">입력 대기 중</div>';
+    liveMaterialPreview.innerHTML='<div class="small">입력 대기 중</div>';
+    return;
+  }
+  const savedOrders=state.orders;
+  const savedMethod=methodView?methodView.innerHTML:'';
+  const savedCalc=calcTable?calcTable.innerHTML:'';
+  const savedTotal=matTotal?matTotal.innerHTML:'';
+  state.orders=parsed;
+  renderMethods();
+  renderMaterials();
+  liveMethodPreview.innerHTML=methodView.innerHTML;
+  liveMaterialPreview.innerHTML=`<div><b>계산표</b>${calcTable.innerHTML}</div><div style="margin-top:10px"><b>총수량</b>${matTotal.innerHTML}</div>`;
+  state.orders=savedOrders;
+  if(methodView) methodView.innerHTML=savedMethod;
+  if(calcTable) calcTable.innerHTML=savedCalc;
+  if(matTotal) matTotal.innerHTML=savedTotal;
+}
+function renderCalcAnalyze(){
+  let parsed=getRawCalcParsed();
+  calcAnalyze.innerHTML=parsed.length?parsed.map(x=>x.obj?`<div class="row compact"><div><span class="badge green">✓</span> ${line(x.obj)}<div class="meta">${certs(x.obj).join(' + ')}</div></div></div>`:`<div class="meta">○ 인식불가 · ${x.raw}</div>`).join(''):'<div class="small">원문을 입력하면 즉시 인식 결과가 표시됩니다.</div>';
+  renderWorkLivePreview();
+}
 rawCalc.addEventListener('input',renderCalcAnalyze)
-function autoAnalyzeCalc(){let n=0;rawCalc.value.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(l=>{let p=parseCalcLine(l);if(p){state.orders.unshift(p);n++}});renderAll();alert(n+'개 작업 항목 추가');tab('workMethod')}
+function autoAnalyzeCalc(){let n=0;getRawCalcParsed().forEach(x=>{if(x.obj){state.orders.unshift(x.obj);n++}});rawCalc.value='';renderCalcAnalyze();renderAll();if(n)document.getElementById('workListScroll')?.scrollIntoView({behavior:'smooth',block:'start'});else alert('인식된 작업 항목이 없습니다.')}
 function optWidths(length,cut,q,t,doubleCuts){function fill(w){let a=[],r=length;while(r>0){a.push(w);r-=w}return a}let mix=(()=>{let best=null;for(let a=0;a<10;a++)for(let b=0;b<10;b++){let tot=a*400+b*600;if(tot>=length&&tot>0){let waste=tot-length,p=a+b;if(!best||waste<best.waste||(waste===best.waste&&p<best.p))best={waste,p,arr:[...Array(b).fill(600),...Array(a).fill(400)]}}}return best?best.arr:fill(400)})();return [['400폭만',fill(400)],['600폭만',fill(600)],['혼합추천',mix]].map(([name,ws])=>{let m4=0,m6=0;ws.forEach(w=>{let mm=doubleCuts?(doubleCuts[0]+doubleCuts[1])*q:cut*q;if(w===400)m4+=mm;else m6+=mm});return{name,m4,m6,r4:(m4/rollLen(t,400)).toFixed(2),r6:(m6/rollLen(t,600)).toFixed(2)}})}
 function pen(a,q,t){let c=cutLen(a,t,1);return{cut:c,mm:c*q}}
 function matSingle(o){let c=o.c;if(!c.thick||!c.length)return[];if(c.double){let c1=cutLen(o.a,25,1),c2=cutLen(o.a,25,2);return optWidths(c.length,null,o.q,25,[c1,c2]).map(x=>({...x,item:line(o),cut:`1차 ${c1}/2차 ${c2}`,cat:'배관용',thick:25}))}let cut=cutLen(o.a,c.thick,1),p=o.mat==='metal'&&o.ins==='ins'?pen(o.a,o.q,c.thick):{mm:0,cut:0};return optWidths(c.length,cut,o.q,c.thick).map(x=>({...x,m4:x.m4+p.mm,r4:((x.m4+p.mm)/rollLen(c.thick,400)).toFixed(2),item:line(o),cut:`${cut}${p.mm?'+관통 '+p.cut:''}`,cat:'배관용',thick:c.thick}))}
@@ -1130,20 +1282,27 @@ function renderMaterials(){
   matTotal.innerHTML=(arr.length?arr.map(x=>`<div class="row compact"><div><b>${x.cat} ${x.t}T ${x.w}폭</b><div class="meta">${x.mm.toLocaleString()}mm / ${(x.mm/rollLen(x.t,x.w)).toFixed(2)}롤 · 롤기준 ${rollLen(x.t,x.w)}mm</div></div></div>`).join(''):'')+(parr.length?parr.map(x=>`<div class="row compact"><div><b>${x.name}</b><div class="meta">${x.qty}${x.unit}</div></div></div>`).join(''):'')||'<div class="small">집계 없음</div>';
 }
 function renderAll(){renderList();renderMethods();renderMaterials();renderOrderText();renderLift();}
-function orderFromCalcObject(o){
+function cleanRequestName(raw,fallback){
+  let name=String(raw||fallback||'').trim().replace(/\s+/g,' ');
+  name=name.replace(/\s+\d+\s*(EA|개)\s*$/i,'').trim();
+  name=name.replace(/(\d{2,4})\s*A\b/gi,'$1 A');
+  return name;
+}
+function orderFromCalcObject(o,rawLine=''){
   if(!o) return [];
   let arr=[];
   if(o.kind==='pipe_single'){
-    arr.push({date:today(),cert:certs(o)[0],a:o.a,q:o.q,jacket:o.mat==='nonmetal'?o.jacket:'',selected:true,label:line(o)});
+    arr.push({date:today(),cert:certs(o)[0],a:o.a,q:o.q,jacket:o.mat==='nonmetal'?o.jacket:'',selected:true,label:line(o),requestName:cleanRequestName(rawLine,line(o))});
   }else if(o.kind==='pipe_multi'){
     o.parts.forEach(p=>{
-      if(p.type==='nonmetal') arr.push({date:today(),cert:'FS-NP25-0424-3',a:p.a,q:p.q,jacket:p.jacket,selected:true,label:`다발 ${partLabel(p.type)} ${p.a}A ${p.q}EA`});
-      else arr.push({date:today(),cert:'FS-MP25-0917-3',a:p.a,q:p.q,jacket:'',selected:true,label:`다발 ${partLabel(p.type)} ${p.a}A ${p.q}EA`});
+      const fallback=`${partLabel(p.type).replace('금속보온','금속다발보온').replace('금속비보온','금속다발비보온').replace('비금속','비금속다발')} ${p.a} A`;
+      if(p.type==='nonmetal') arr.push({date:today(),cert:'FS-NP25-0424-3',a:p.a,q:p.q,jacket:p.jacket,selected:true,label:fallback,requestName:cleanRequestName(rawLine,fallback)});
+      else arr.push({date:today(),cert:'FS-MP25-0917-3',a:p.a,q:p.q,jacket:'',selected:true,label:fallback,requestName:cleanRequestName(rawLine,fallback)});
     });
   }else if(o.kind==='duct_rect'){
-    arr.push({date:today(),cert:certs(o)[0],a:`${o.w}×${o.h}`,q:o.q,jacket:'',selected:true,label:line(o)});
+    arr.push({date:today(),cert:certs(o)[0],a:`${o.w}×${o.h}`,q:o.q,jacket:'',selected:true,label:line(o),requestName:cleanRequestName(rawLine,line(o))});
   }else if(o.kind==='duct_coating'){
-    arr.push({date:today(),cert:certs(o)[0],a:o.a,q:o.q,jacket:'',selected:true,label:line(o)});
+    arr.push({date:today(),cert:certs(o)[0],a:o.a,q:o.q,jacket:'',selected:true,label:line(o),requestName:cleanRequestName(rawLine,line(o))});
   }
   return arr;
 }
@@ -1151,33 +1310,59 @@ function parseExplicitCertLine(l){
   let cert=(l.match(/(?:FS-)?(?:MP|NP)?25[-\s]*([0-9]{4})[-\s]*([0-9]{1,2})|([0-9]{4})[-\s]*([0-9]{1,2})/i)||[]);
   let c=cert[1]?`${cert[1]}-${cert[2]}`:(cert[3]?`${cert[3]}-${cert[4]}`:'');
   if(!c) return [];
-  return pairs(l).map(p=>({date:today(),cert:c,a:p.a,q:p.q,jacket:jacketFrom(l),selected:true,label:`[${c}] ${p.a}A ${p.q}EA`}));
+  return pairs(l).map(p=>({date:today(),cert:c,a:p.a,q:p.q,jacket:jacketFrom(l),selected:true,label:cleanRequestName(l,`인정서 자재 ${p.a} A`),requestName:cleanRequestName(l,`인정서 자재 ${p.a} A`)}));
+}
+function parseGeneralOrderLine(l){
+  const m=String(l).match(/(\d+(?:\.\d+)?)\s*(BOX|박스|묶음|봉|롤|EA|개|장|SET|파렛트)\s*$/i);
+  const q=m?+m[1]:1,unit=m?(m[2].toUpperCase()==='박스'?'BOX':m[2]):'';
+  const name=(m?l.slice(0,m.index):l).trim()||l.trim();
+  return {date:today(),general:true,text:l.trim(),requestName:name,q,unit,selected:true};
 }
 function parseOrderCertLine(l){
   let explicit=parseExplicitCertLine(l);
   if(explicit.length) return explicit;
   let calc=parseCalcLine(l);
-  return orderFromCalcObject(calc);
+  if(calc)return orderFromCalcObject(calc,l);
+  return [parseGeneralOrderLine(l)];
+}
+function orderMergeKey(x){
+  if(x.general)return `GENERAL|${String(x.requestName||x.text).replace(/\s/g,'').toLowerCase()}|${x.unit||''}`;
+  return [x.cert,x.a,x.jacket||'',String(x.requestName||x.label||'').replace(/\s/g,'').toLowerCase()].join('|');
+}
+function consolidateOrderCerts(items){
+  const map=new Map();
+  items.forEach(x=>{
+    const key=orderMergeKey(x);
+    if(map.has(key)){
+      const saved=map.get(key);
+      saved.q=(+saved.q||0)+(+x.q||0);
+      saved.selected=saved.selected!==false||x.selected!==false;
+    }else map.set(key,{...x});
+  });
+  return [...map.values()];
 }
 function autoAnalyzeOrderCert(){
   let n=0;
   orderCertRaw.value.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(l=>{
     parseOrderCertLine(l).forEach(x=>{state.orderCerts.unshift(x);n++});
   });
+  state.orderCerts=consolidateOrderCerts(state.orderCerts);
   renderAll();
-  alert(n+'개 인정서 신청 추가');
+  alert(n+'개 신청 내용을 읽고 동일 품목은 자동 합산했습니다.');
 }
 function renderOrderCertAnalyze(){
   if(!document.getElementById('orderCertAnalyze')) return;
   let lines=orderCertRaw.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
   orderCertAnalyze.innerHTML=lines.map(l=>{
     let arr=parseOrderCertLine(l);
-    return arr.length?`<div class="row compact"><div><span class="badge green">✓</span> ${arr.map(x=>`[${x.cert}] ${x.a}${typeof x.a==='number'?'A':''} ${x.q}EA${x.jacket?' · '+jacketLabel(x.jacket):''}`).join('<br>')}</div></div>`:`<div class="meta">○ 인식불가 · ${l}</div>`;
+    return arr.length?`<div class="row compact"><div><span class="badge green">✓</span> ${arr.map(x=>x.general?`${x.requestName} ${x.q}${x.unit}`:`${x.requestName}<br>[${x.cert}] ${x.a}${typeof x.a==='number'?'A':''} ${x.q}EA${x.jacket?' · '+jacketLabel(x.jacket):''}`).join('<br>')}</div></div>`:`<div class="meta">○ 인식불가 · ${l}</div>`;
   }).join('');
 }
 orderCertRaw.addEventListener('input',renderOrderCertAnalyze)
 function orderCertLine(x){
-  return `[${x.cert}]\n${x.a}${typeof x.a==='number'?'A':''} ${x.q}EA${x.jacket?'\n'+jacketLabel(x.jacket):''}`;
+  if(x.general)return `${x.requestName}${x.q?` ${x.q}${x.unit||''}`:''}`.trim();
+  const size=`${x.a}${typeof x.a==='number'?'A':''}`;
+  return `${x.requestName||x.label}\n[${x.cert}]  ${size}  ${x.q}EA${x.jacket?`  ${jacketLabel(x.jacket)}`:''}`;
 }
 function renderOrderCertList(){
   if(!document.getElementById('orderCertList')) return;
@@ -1259,7 +1444,7 @@ rawLift.addEventListener('input',renderLiftAnalyze)
 function autoAnalyzeLift(){let n=0;rawLift.value.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(l=>parseLiftLine(l).forEach(x=>{state.lift.unshift(x);n++}));renderAll();alert(n+'개 기타신청 항목 추가')}
 function renderLift(){liftView.innerHTML=state.lift.length?state.lift.map((x,i)=>`<div class="row compact"><div><b>${x.cat} · ${x.item}</b><div class="meta">${x.qty}${x.unit}<br>${x.text}</div></div><button class="del" onclick="state.lift.splice(${i},1);renderAll()">삭제</button></div>`).join(''):'<div class="small">기타신청 항목 없음</div>'}
 function fallback(text){let ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('복사했습니다')}
-renderAll()
+renderAll();renderCalcAnalyze()
 </script>
 
 <script>
@@ -1268,6 +1453,113 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(()=>{});
   });
 }
+</script>
+
+
+<script>
+(function(){
+  const APP_VERSION = "10.3.8";
+  const APP_NAME = "Firestop Advisor";
+  const APP_SHORT = "Firestop";
+  const THEME = "#111827";
+
+  function makeIcon(size){
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      <rect width="${size}" height="${size}" rx="${Math.round(size*0.18)}" fill="#111827"/>
+      <rect x="${Math.round(size*.14)}" y="${Math.round(size*.18)}" width="${Math.round(size*.72)}" height="${Math.round(size*.64)}" rx="${Math.round(size*.08)}" fill="#ffffff"/>
+      <path d="M ${Math.round(size*.25)} ${Math.round(size*.58)} L ${Math.round(size*.42)} ${Math.round(size*.36)} L ${Math.round(size*.52)} ${Math.round(size*.50)} L ${Math.round(size*.66)} ${Math.round(size*.30)}" fill="none" stroke="#2563eb" stroke-width="${Math.round(size*.055)}" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="50%" y="${Math.round(size*.74)}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${Math.round(size*.105)}" font-weight="900" fill="#111827">SUP</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function setupManifest(){
+    const icon192 = makeIcon(192);
+    const icon512 = makeIcon(512);
+    const manifest = {
+      name: APP_NAME + " SUP",
+      short_name: APP_SHORT,
+      description: "SUP 방화마감 시공방법, 소요자재, 마감물량입력 통합 앱",
+      start_url: ".",
+      scope: ".",
+      display: "standalone",
+      display_override: ["standalone", "minimal-ui", "browser"],
+      background_color: "#f5f6f8",
+      theme_color: THEME,
+      orientation: "portrait-primary",
+      icons: [
+        {src: icon192, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable"},
+        {src: icon512, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable"}
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], {type: "application/manifest+json"});
+    const url = URL.createObjectURL(blob);
+    let link = document.querySelector('link[rel="manifest"]');
+    if(!link){
+      link = document.createElement("link");
+      link.rel = "manifest";
+      document.head.appendChild(link);
+    }
+    link.href = url;
+
+    let apple = document.querySelector('link[rel="apple-touch-icon"]');
+    if(!apple){
+      apple = document.createElement("link");
+      apple.rel = "apple-touch-icon";
+      document.head.appendChild(apple);
+    }
+    apple.href = icon192;
+  }
+
+  function setupInstallButton(){
+    let deferredPrompt = null;
+    const banner = document.getElementById("installBanner");
+    const guide = document.getElementById("installGuide");
+    const btn = document.getElementById("installAppBtn");
+    const close = document.getElementById("installCloseBtn");
+
+    if(!banner || !btn || !close) return;
+
+    if(localStorage.getItem("firestopInstallBannerClosed")==="1"){
+      banner.style.display = "none";
+    }
+
+    window.addEventListener("beforeinstallprompt", function(e){
+      e.preventDefault();
+      deferredPrompt = e;
+      banner.style.display = "";
+      btn.textContent = "홈화면에 추가";
+    });
+
+    window.addEventListener("appinstalled", function(){
+      localStorage.setItem("firestopInstallBannerClosed","1");
+      banner.style.display = "none";
+    });
+
+    btn.addEventListener("click", async function(){
+      if(deferredPrompt){
+        deferredPrompt.prompt();
+        try{ await deferredPrompt.userChoice; }catch(e){}
+        deferredPrompt = null;
+        return;
+      }
+      if(guide) guide.classList.toggle("show");
+    });
+
+    close.addEventListener("click", function(){
+      localStorage.setItem("firestopInstallBannerClosed","1");
+      banner.style.display = "none";
+    });
+
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if(isStandalone){
+      banner.style.display = "none";
+    }
+  }
+
+  setupManifest();
+  setupInstallButton();
+})();
 </script>
 
 </body>
