@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<title>Firestop Advisor PWA V10.3.9</title>
+<title>Firestop Advisor PWA V10.3.10</title>
 <style>
 :root{--bg:#f5f6f8;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;--blue:#2563eb;--red:#dc2626;--green:#16a34a;--amber:#f59e0b;--r:18px;--shadow:0 8px 24px rgba(15,23,42,.07)}
 *{box-sizing:border-box}
@@ -149,7 +149,7 @@ body.formMode #formMenu{
 @media(max-width:700px){.installInner{align-items:flex-start}.installText{font-size:12px}.installBtns{flex-direction:column}.installBtn,.installClose{padding:9px 10px}}
 
 
-/* V10.3.9 GitHub/Netlify 폴더설정 메뉴 */
+/* V10.3.10 품질인정서 메뉴 */
 .majorGrid{grid-template-columns:1fr 1fr!important}
 .deployHero{background:#0f172a;color:#fff;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
 .deployHero h3{font-size:19px;margin:0 0 6px}
@@ -167,6 +167,30 @@ body.formMode #formMenu{
 .deployWarn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:14px;padding:12px;font-size:12px;line-height:1.5}
 .deployOk{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:14px;padding:12px;font-size:12px;line-height:1.5}
 @media(max-width:700px){.majorBtn{font-size:14px;min-height:62px}.deployTree{font-size:12px}}
+
+
+/* V10.3.10 품질인정서 4번째 메뉴 정상 연결 */
+.majorGrid{
+  display:grid!important;
+  grid-template-columns:repeat(4,1fr)!important;
+  gap:8px!important;
+}
+.certFrameWrap{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.certFrameToolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid var(--line);background:#f8fafc}
+.certFrame{
+  width:100%;
+  height:calc(100vh - 170px);
+  min-height:640px;
+  border:0;
+  border-radius:0;
+  background:#fff;
+}
+.certGuide{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;border-radius:14px;padding:10px;font-size:12px;line-height:1.5;margin-bottom:10px}
+@media(max-width:700px){
+  .majorGrid{grid-template-columns:repeat(2,1fr)!important}
+  .majorBtn{font-size:14px;min-height:62px}
+  .certFrame{height:calc(100vh - 210px);min-height:560px}
+}
 
 </style>
 
@@ -204,14 +228,14 @@ body.formMode #formMenu{
 <div class="app">
 <div class="top">
   <div class="title">Firestop Advisor</div>
-  <div class="sub">작업 · 자재신청 · 마감물량입력 통합 / 방화관통부 시공·발주 Advisor PWA V10.3.9<br>HINEX Construction · Samsung C&amp;T · P4 Ph4 Project · SUP<br>Kim Daehyun</div>
+  <div class="sub">작업 · 자재신청 · 마감물량입력 통합 / 방화관통부 시공·발주 Advisor PWA V10.3.10<br>HINEX Construction · Samsung C&amp;T · P4 Ph4 Project · SUP<br>Kim Daehyun</div>
 </div>
 
 <div class="major"><div class="majorGrid">
-  <button id="majorWork" class="majorBtn active" onclick="setMajor('work')">시공방법&amp;소요자재산출</button>
-  <button id="majorOrder" class="majorBtn" onclick="setMajor('order')">자재신청</button>
-  <button id="majorForm" class="majorBtn" onclick="setMajor('form')">마감물량입력</button>
-  <button id="majorDeploy" class="majorBtn" onclick="setMajor('deploy')">GitHub/Netlify<br>폴더설정</button>
+  <button id="majorWork" class="majorBtn active" type="button" onclick="setMajor('work')">시공방법&amp;소요자재산출</button>
+  <button id="majorOrder" class="majorBtn" type="button" onclick="setMajor('order')">자재신청</button>
+  <button id="majorForm" class="majorBtn" type="button" onclick="setMajor('form')">마감물량입력</button>
+  <button id="majorCert" class="majorBtn" type="button" onclick="setMajor('cert')">품질인정서</button>
 </div></div>
 
 <div id="workMenu" class="subMenu"><div class="workSubGrid">
@@ -229,9 +253,9 @@ body.formMode #formMenu{
   <button id="tabFormSystem" class="subBtn active" onclick="tab('formSystem')">마감물량입력</button>
   <button class="subBtn" onclick="tab('formSystem')">입력현황</button>
 </div></div>
-<div id="deployMenu" class="subMenu hidden"><div class="subGrid two">
-  <button id="tabDeployGuide" class="subBtn active" onclick="tab('deployGuide')">폴더구조</button>
-  <button class="subBtn" onclick="tab('deployGuide')">업로드방법</button>
+<div id="certMenu" class="subMenu hidden"><div class="subGrid two">
+  <button id="tabCertLibrary" class="subBtn active" type="button" onclick="tab('certLibrary')">품질인정서 자료실</button>
+  <button class="subBtn" type="button" onclick="tab('certLibrary')">자료실 열기</button>
 </div></div>
 
 <div class="section">
@@ -511,87 +535,26 @@ body.formMode #formMenu{
     <div class="card"><h3>기타신청 리스트</h3><div id="liftView"></div></div>
   </div>
 
-  <div id="panel-deployGuide" class="panel">
-    <div class="deployHero">
-      <h3>GitHub / Netlify 폴더설정</h3>
-      <div class="small">GitHub에는 루트에 index.html 하나만 올리면 됩니다. 폴더 구조는 참고용이며, 처음에는 모두 닫힌 상태로 보여줍니다.</div>
-    </div>
-
+  <div id="panel-certLibrary" class="panel">
     <div class="card">
-      <h3>권장 최종 구조</h3>
-      <div class="deployTree">
-        <details>
-          <summary>sup-firestop-form / 저장소 루트</summary>
-          <div class="treeBody">sup-firestop-form/
-├─ index.html        ← 반드시 이 이름으로 업로드
-└─ README.md         ← 선택사항</div>
-        </details>
-        <details>
-          <summary>필수 파일</summary>
-          <div class="treeBody">index.html
-└─ Firestop Advisor 전체 기능이 들어있는 단일 파일
-   - 시공방법&소요자재산출
-   - 자재신청
-   - 마감물량입력
-   - GitHub/Netlify 폴더설정
-   - PWA 홈화면 추가 기능</div>
-        </details>
-        <details>
-          <summary>GitHub에서 해야 할 것</summary>
-          <div class="treeBody">1. GitHub 저장소 접속
-2. Add file → Upload files
-3. 최종 파일 이름을 index.html로 바꿔서 업로드
-4. Commit changes 클릭
-5. 기존 index.html이 있으면 같은 이름으로 덮어쓰기</div>
-        </details>
-        <details>
-          <summary>Netlify에서 해야 할 것</summary>
-          <div class="treeBody">1. Netlify 사이트 접속
-2. GitHub 저장소가 연결되어 있는지 확인
-3. Branch deploy가 main 또는 master인지 확인
-4. Publish directory는 비워두거나 / 로 둠
-5. Build command는 필요 없음
-6. GitHub에 index.html 커밋하면 자동 배포</div>
-        </details>
-        <details>
-          <summary>자주 쓰지 않는 기타 구조</summary>
-          <div class="treeBody">필수는 아니지만 나중에 분리하고 싶을 때만 사용
-
-assets/
-├─ icons/
-│  ├─ icon-192.png
-│  └─ icon-512.png
-├─ docs/
-│  └─ 인정서 PDF
-└─ backup/
-   └─ 이전 index 백업 파일
-
-현재 방식에서는 위 폴더들이 없어도 정상 작동합니다.</div>
-        </details>
+      <h3>품질인정서 자료실</h3>
+      <div class="certGuide">
+        GitHub/Netlify 폴더 위치는 아래처럼 맞춰야 합니다.<br>
+        /index.html<br>
+        /cert_library/index.html<br>
+        /cert_library/certificates.json<br>
+        /cert_library/files/...
       </div>
-    </div>
-
-    <div class="card">
-      <h3>GitHub 업로드 순서</h3>
-      <div class="deployStep"><b>1. 파일명 변경</b>다운로드한 최신 파일을 index.html 로 이름 변경</div>
-      <div class="deployStep"><b>2. 저장소 접속</b>GitHub → 내 저장소 → Add file → Upload files</div>
-      <div class="deployStep"><b>3. 업로드</b>index.html 파일을 드래그해서 넣기</div>
-      <div class="deployStep"><b>4. 커밋</b>Commit message 예: Update Firestop Advisor PWA v10.3.9</div>
-      <div class="deployStep"><b>5. Netlify 확인</b>1~3분 뒤 Netlify 주소 새로고침</div>
-    </div>
-
-    <div class="card">
-      <h3>Netlify 설정값</h3>
-      <div class="deployCode">Build command : 없음 / 비워둠
-Publish directory : 없음 / 비워둠 / 또는 /
-Branch : main 또는 master
-Entry file : index.html</div>
-      <div class="deployWarn" style="margin-top:10px">주의: 파일명이 index_v10_3_9.html 같은 상태로 올라가면 첫 화면으로 안 잡힐 수 있습니다. GitHub 루트에는 반드시 index.html 이름으로 올리세요.</div>
-    </div>
-
-    <div class="card">
-      <h3>홈화면 앱처럼 쓰는 법</h3>
-      <div class="deployOk">Netlify 주소로 접속하면 상단에 ‘홈화면에 추가’ 버튼이 표시됩니다. Android Chrome은 설치창이 뜨고, iPhone Safari는 공유 버튼 → 홈 화면에 추가를 사용하면 됩니다.</div>
+      <div class="certFrameWrap">
+        <div class="certFrameToolbar">
+          <div>
+            <b>품질인정서 자료실</b>
+            <div class="small">같은 위치의 cert_library/index.html을 iframe으로 연결합니다.</div>
+          </div>
+          <button class="btn light" type="button" onclick="window.open('./cert_library/','_blank')">새창 열기</button>
+        </div>
+        <iframe class="certFrame" src="./cert_library/index.html" title="품질인정서 자료실"></iframe>
+      </div>
     </div>
   </div>
 
@@ -681,7 +644,7 @@ button{border:0;border-radius:12px;padding:11px 14px;font-weight:900;cursor:poin
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
-&lt;header&gt;&lt;div class=&quot;header-row&quot;&gt;&lt;div class=&quot;header-title&quot;&gt;&lt;h1&gt;SUP 마감물량입력&lt;/h1&gt;&lt;p&gt;작업자별 입력 · 날짜별 관리 · 카카오톡 양식 검토&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;header-menu&quot;&gt;&lt;button type=&quot;button&quot; onclick=&quot;parent.setMajor(&#x27;work&#x27;)&quot;&gt;시공방법&amp;amp;소요자재산출&lt;/button&gt;&lt;button type=&quot;button&quot; onclick=&quot;parent.setMajor(&#x27;order&#x27;)&quot;&gt;자재신청&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;active&quot;&gt;마감물량&lt;/button&gt;&lt;button type=&quot;button&quot; onclick=&quot;parent.setMajor(&#x27;deploy&#x27;)&quot;&gt;폴더설정&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/header&gt;
+&lt;header&gt;&lt;div class=&quot;header-row&quot;&gt;&lt;div class=&quot;header-title&quot;&gt;&lt;h1&gt;SUP 마감물량입력&lt;/h1&gt;&lt;p&gt;작업자별 입력 · 날짜별 관리 · 카카오톡 양식 검토&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;header-menu&quot;&gt;&lt;button type=&quot;button&quot; onclick=&quot;parent.setMajor(&#x27;work&#x27;)&quot;&gt;시공방법&amp;amp;소요자재산출&lt;/button&gt;&lt;button type=&quot;button&quot; onclick=&quot;parent.setMajor(&#x27;order&#x27;)&quot;&gt;자재신청&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;active&quot;&gt;마감물량&lt;/button&gt;&lt;button type=&quot;button&quot; onclick=&quot;parent.setMajor(&#x27;cert&#x27;)&quot;&gt;품질인정서&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/header&gt;
 &lt;main&gt;
 &lt;section class=&quot;card&quot;&gt;
 &lt;h2&gt;① 마감물량 빠른 입력&lt;/h2&gt;
@@ -1154,12 +1117,12 @@ function setMajor(m){
   majorWork.classList.toggle('active',m==='work');
   majorOrder.classList.toggle('active',m==='order');
   majorForm.classList.toggle('active',m==='form');
-  if(document.getElementById('majorDeploy')) majorDeploy.classList.toggle('active',m==='deploy');
+  if(document.getElementById('majorCert')) majorCert.classList.toggle('active',m==='cert');
   workMenu.classList.toggle('hidden',m!=='work');
   orderMenu.classList.toggle('hidden',m!=='order');
   formMenu.classList.toggle('hidden',m!=='form');
-  if(document.getElementById('deployMenu')) deployMenu.classList.toggle('hidden',m!=='deploy');
-  tab(m==='work'?'workInput':(m==='order'?'orderCert':(m==='form'?'formSystem':'deployGuide')));
+  if(document.getElementById('certMenu')) certMenu.classList.toggle('hidden',m!=='cert');
+  tab(m==='work'?'workInput':(m==='order'?'orderCert':(m==='form'?'formSystem':'certLibrary')));
 }
 function exitFormMode(){
   setMajor('work');
@@ -1172,7 +1135,7 @@ function scrollWorkSection(id){
 }
 function tab(t,noTop){
   state.tab=t;
-  ['workInput','workMethod','workMaterial','orderCert','orderEtc','formSystem','deployGuide'].forEach(x=>{
+  ['workInput','workMethod','workMaterial','orderCert','orderEtc','formSystem','certLibrary'].forEach(x=>{
     document.getElementById('panel-'+x).classList.toggle('active',x===t);
     let b=document.getElementById('tab'+x[0].toUpperCase()+x.slice(1));
     if(b)b.classList.toggle('active',x===t);
@@ -1569,7 +1532,7 @@ if ('serviceWorker' in navigator) {
 
 <script>
 (function(){
-  const APP_VERSION = "10.3.9";
+  const APP_VERSION = "10.3.10";
   const APP_NAME = "Firestop Advisor";
   const APP_SHORT = "Firestop";
   const THEME = "#111827";
